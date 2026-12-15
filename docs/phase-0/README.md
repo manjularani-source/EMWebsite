@@ -1,6 +1,6 @@
 # ExtraMile website: Phase 0 architecture and discovery report
 
-Prepared 16 December 2026, for review by G V Manjula Rani. **No website code has been written and nothing in the CRM has been changed.**
+Prepared 16 December 2026, for review by G V Manjula Rani. It records the position before any website code was written. Nothing in the CRM has been changed. Current progress is in the [implementation plan](06-implementation-plan.md).
 
 ## Summary
 

@@ -25,7 +25,7 @@ Two applications, two databases and two server users on one server. The website 
 | **Next.js, TypeScript, React** | Same language and UI library as the CRM; fast pre-built pages for SEO |
 | **Payload CMS** | Runs inside Next.js; provides the admin area, access rules, drafts and media |
 | **SQLite** | Same approach as the CRM; one file to back up |
-| **Tailwind CSS** | Brand colours and spacing defined once |
+| **One shared stylesheet** | Changed from Tailwind in Phase 2: the approved design stylesheet already defines colours and spacing once, so Tailwind would add a tool without a benefit |
 | **Zod** | Same validation library as the CRM |
 | **Vitest, Playwright** | Logic tests and real-browser tests |
 
@@ -50,7 +50,14 @@ Each phase ends with your review.
 | **5. SEO and analytics** | Metadata, structured data, sitemap, consent, Tag Manager | Validators pass |
 | **6. Deployment** | Server setup, backups, runbook, rollback | You give explicit approval to go live |
 
-**Phase 1 is complete: the designs in `design/` were approved on 16 December 2026.** They cover Home, About, Curriculum, Programs, the six classes, Daycare, Campus, Admissions and Contact. Approval covers the look and layout. Dashed boxes and "To confirm" labels still need answers before those details are published. Phase 2 has not started; it needs approval of decisions 1, 2 and 4 below. Photographs, programme details and approvals are most likely to set the pace.
+**Phase 1 is complete: the designs in `design/` were approved on 16 December 2026.** They cover Home, About, Curriculum, Programs, the six classes, Daycare, Campus, Admissions and Contact. Approval covers the look and layout. Dashed boxes and "To confirm" labels still need answers before those details are published. 
+
+**Phase 2 was approved and built on 16 December 2026**, on the `phase-2-frontend` branch. It covers the designed pages plus a working draft of the privacy policy. Not built yet:
+
+- Gallery and Resources wait for approved photos and articles.
+- Why ExtraMile, Testimonials, Terms, Enrichment, the Nallagandla landing page and the short booking page have no approved design or content.
+
+Before Phase 3, update Node.js on this PC: Payload 3.96 needs 24.22.3 or later, and 24.22.1 is installed. Photographs, programme details and approvals are most likely to set the pace.
 
 ## Integration tests
 
@@ -91,10 +98,10 @@ Content security policy, CSRF protection, secure cookies, login throttling and e
 
 | # | Decision | Status |
 |---|---|---|
-| 1 | Separate website application, same server as the CRM | Proposed |
-| 2 | Next.js with Payload and SQLite | Proposed |
+| 1 | Separate website application, same server as the CRM | **Approved 16 December 2026** |
+| 2 | Next.js with Payload and SQLite | **Approved 16 December 2026** |
 | 3 | Dedicated submit-only CRM endpoint | Needs approval |
-| 4 | No parent or child data stored on the website | Proposed |
+| 4 | No parent or child data stored on the website | **Approved 16 December 2026** |
 | 5 | Visit date and academic year stored as notes | Needs approval |
 | 6 | Analytics only after consent | Proposed |
 | 7 | Nallagandla only. The endpoint still takes a branch code, so another branch could be added later | **Approved 16 December 2026** |
