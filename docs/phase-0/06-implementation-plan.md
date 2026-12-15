@@ -57,7 +57,11 @@ Each phase ends with your review.
 - Gallery and Resources wait for approved photos and articles.
 - Why ExtraMile, Testimonials, Terms, Enrichment, the Nallagandla landing page and the short booking page have no approved design or content.
 
-Before Phase 3, update Node.js on this PC: Payload 3.96 needs 24.22.3 or later, and 24.22.1 is installed. Photographs, programme details and approvals are most likely to set the pace.
+**Phase 3 was approved on 16 December 2026** and is being built on the `phase-3-backend` branch.
+
+- **Done:** the form's server side, tested against a stand-in CRM (`tests/stand-in-crm.mjs`). It checks every field again, allows 10 tries per visitor in 10 minutes, accepts posts only from our own pages, turns away hidden-field and instant submissions, and retries as described in document 5. A blocked submission always sees the failure message, never a false success.
+- **Waiting:** the admin area. Payload 3.96 needs Node.js 24.22.3 or later, and this PC has 24.22.1.
+- **To decide before launch:** who is alerted, and how, when enquiries cannot reach the CRM. For now the server log marks these lines `"alert":true`. The log holds the reference, time and result, never family details. Photographs, programme details and approvals are most likely to set the pace.
 
 ## Integration tests
 

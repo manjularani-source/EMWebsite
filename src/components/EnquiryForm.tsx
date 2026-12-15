@@ -21,11 +21,15 @@ export function EnquiryForm() {
   const box = useRef<HTMLDivElement>(null);
   // One id per enquiry. A retry reuses it, so the CRM can recognise a repeat.
   const submissionId = useRef("");
+  const openedAt = useRef(0);
+  // Hidden from people. Automated spam tends to fill it in.
+  const trap = useRef<HTMLInputElement>(null);
 
   // The page is pre-built, so anything based on today's date or the link is filled in by the browser.
   useEffect(() => {
     const now = isoDate(new Date());
     const wanted = new URLSearchParams(window.location.search).get("program") ?? "";
+    openedAt.current = performance.now();
     setToday(now);
     setValues((v) => ({ ...v, academicYear: academicYears(now).suggested, program: PROGRAM_CODES.includes(wanted) ? wanted : v.program }));
   }, []);
@@ -48,13 +52,16 @@ export function EnquiryForm() {
   /** Shows any problems and moves to the first one. */
   const passes = (fields: Field[]) => {
     const found = validate(values, isoDate(new Date()), fields);
-    const first = fields.find((f) => found[f]);
+    return !showErrors(found);
+  };
+  const showErrors = (found: Errors) => {
+    const first = [...STEP_ONE, ...STEP_TWO].find((f) => found[f]);
     flushSync(() => {
       setErrors(found);
       if (first) setStep(STEP_ONE.includes(first) ? 1 : 2);
     });
     if (first) focus(first);
-    return !first;
+    return !!first;
   };
   const go = (to: 1 | 2) => {
     flushSync(() => setStep(to));
@@ -70,22 +77,32 @@ export function EnquiryForm() {
     submissionId.current ||= crypto.randomUUID();
     setStatus("sending");
     let accepted = "";
+    let refused: Errors | undefined;
     try {
       const reply = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, submissionId: submissionId.current }),
+        body: JSON.stringify({
+          ...values,
+          submissionId: submissionId.current,
+          trap: trap.current?.value ?? "",
+          elapsedMs: Math.round(performance.now() - openedAt.current),
+        }),
         signal: AbortSignal.timeout(20_000),
       });
-      const data: { ok?: unknown; reference?: unknown } = await reply.json();
+      const data: { ok?: unknown; reference?: unknown; fields?: Errors } = await reply.json();
       if (reply.ok && data.ok === true && typeof data.reference === "string") accepted = data.reference;
+      else if (reply.status === 400) refused = data.fields;
     } catch {
       // No connection, a timeout or an unreadable reply: treated as not received.
     }
     flushSync(() => {
       if (accepted) setReference(accepted);
-      setStatus(accepted ? "editing" : "failed");
+      setStatus(accepted || refused ? "editing" : "failed");
     });
+    // The server found a problem with what was typed, so show it beside the field.
+    if (refused && showErrors(refused)) return;
+    if (refused) flushSync(() => setStatus("failed"));
     focus("result");
     document.getElementById("result")?.scrollIntoView({ block: "center" });
   }
@@ -125,10 +142,13 @@ export function EnquiryForm() {
 
   return (
     <div className="formbox" ref={box}>
-      <form noValidate onSubmit={submit} aria-label="Admission enquiry">
+      <noscript><p>This form needs JavaScript. Please call us on <a href={site.tel}>{site.phone}</a> instead.</p></noscript>
+      {/* Locked until this code is running. Otherwise an early press would make the browser send the form itself,
+          and method="get" (the default) would put a family's details in the web address. */}
+      <form noValidate method="post" onSubmit={submit} aria-label="Admission enquiry">
         <p className="progress" aria-live="polite"><b>Step {step} of 2</b> <span>{step === 1 ? "You and your child" : "Admission details"}</span></p>
 
-        <fieldset hidden={step !== 1}>
+        <fieldset hidden={step !== 1} disabled={!today}>
           <legend className="sr">You and your child</legend>
           {field("parentName", "Your name", (p) => <input {...p} required autoComplete="name" maxLength={150} />)}
           {field("phone", "Mobile number", (p) => <input {...p} required type="tel" autoComplete="tel" maxLength={20} />, "We'll call or WhatsApp you on this number")}
@@ -140,6 +160,8 @@ export function EnquiryForm() {
           {field("dateOfBirth", "Child's date of birth", (p) => <input {...p} required type="date" max={today || undefined} />)}
           {step === 1 && <button className="btn fill">Continue</button>}
         </fieldset>
+
+        <div className="trap" aria-hidden="true"><label>Leave this empty<input ref={trap} name="fax_extension" tabIndex={-1} autoComplete="off" /></label></div>
 
         <fieldset hidden={step !== 2} disabled={sending}>
           <legend className="sr">Admission details</legend>
