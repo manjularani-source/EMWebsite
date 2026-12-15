@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets: never commit. .env.example lists the names only.
+.env*
+!.env.example
+
+# Business documents and originals stay on this computer
+Reference Docs/
+
+# Local databases and uploads
+*.db
+*.db-*
+media/
+
+# Test output and local tool settings
+test-results/
+playwright-report/
+.claude/settings.local.json
+__pycache__/
