@@ -64,7 +64,7 @@ Parents do not see these sections until they are filled in, so they can follow a
 
 ## 6. Privacy
 
-- [ ] An adviser reviews the privacy policy. The Word copy with questions is `Reference Docs/Privacy policy for adviser review.docx` (kept on this computer, not in Git)
+- [ ] After launch (the school chose not to wait): an adviser reviews the privacy policy. The Word copy with questions is `Reference Docs/Privacy policy for adviser review.docx` (kept on this computer, not in Git)
 - [ ] Confirm with Contabo which country the server is in. A lookup on 16 December 2026 placed it in France. The adviser is asked whether the policy must say so
 - [x] Enquiries are kept for three months after they are closed, if the child does not join
 - [ ] Who will erase closed website enquiries after three months? The CRM does not do this by itself: an admin opens each enquiry and erases the family's details
