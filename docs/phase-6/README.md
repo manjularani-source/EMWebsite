@@ -61,7 +61,7 @@ Node.js on the server is shared with the CRM. It was already 24.22.3 on 16 Decem
 5. Leave the CRM connection off, so practice enquiries never reach real data.
 6. Check that the CRM still works, then that a website backup can be restored.
 
-**Done on 16 December 2026** (version b80dac3), except the owner account and the check on real phones. All pages answer, a backup was restored in 40 seconds, the website's user cannot read the CRM's data or settings, and the CRM answered throughout. CRM backups were copied to `D:\ExtraMileBackups` first. Still to prove: the phone and WhatsApp page when the website is stopped, and the first nightly backup.
+**Done on 16 December 2026** (version b80dac3), including the owner account and the school's own look on a phone. All pages answer, a backup was restored in 40 seconds, the website's user cannot read the CRM's data or settings, and the CRM answered throughout. CRM backups were copied to `D:\ExtraMileBackups` first. The phone and WhatsApp page appeared as planned during a restart. Still to prove: the first nightly backup.
 
 ### C. Finish the content
 
