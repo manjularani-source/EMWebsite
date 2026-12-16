@@ -1,8 +1,8 @@
 /**
- * Enquiry form rules, shared by the browser and (from Phase 3) the server.
+ * Enquiry form rules, shared by the browser and the server.
  * Dates are plain "YYYY-MM-DD" strings so that time zones cannot shift them by a day.
  */
-import { ages, programs } from "@/content/programs";
+import { ages, PROGRAM_CODES, type ClassChoice } from "@/content/crm-classes";
 
 export type Enquiry = {
   parentName: string;
@@ -22,7 +22,7 @@ export type Errors = Partial<Record<Field, string>>;
 
 export const STEP_ONE: Field[] = ["parentName", "phone", "email", "childFirstName", "childLastName", "dateOfBirth"];
 export const STEP_TWO: Field[] = ["program", "academicYear", "visitDate", "message", "consent"];
-export const PROGRAM_CODES = [...programs.map((p) => p.crmCode), "DAYCARE"];
+export { PROGRAM_CODES };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -91,8 +91,8 @@ export function validate(v: Enquiry, today: string, fields: Field[] = [...STEP_O
 }
 
 /** A gentle note when the child's age on 1 June falls outside the class's usual range. Never blocks. */
-export function ageNote(v: Pick<Enquiry, "program" | "dateOfBirth" | "academicYear">) {
-  const p = programs.find((x) => x.crmCode === v.program);
+export function ageNote(v: Pick<Enquiry, "program" | "dateOfBirth" | "academicYear">, classes: ClassChoice[]) {
+  const p = classes.find((x) => x.crmCode === v.program);
   if (!p || !isRealDate(v.dateOfBirth) || !v.academicYear) return "";
   const [y, m, d] = v.dateOfBirth.split("-").map(Number) as [number, number, number];
   const age = +v.academicYear.slice(0, 4) - y - (m > 6 || (m === 6 && d > 1) ? 1 : 0);

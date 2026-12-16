@@ -3,6 +3,12 @@ import { defineConfig } from "@playwright/test";
 // Made-up values for the stand-in CRM, used only during tests.
 const crm = { CRM_ENQUIRY_URL: "http://127.0.0.1:3102/api/integrations/website/enquiries", CRM_ENQUIRY_KEY: "stand-in-key-for-tests" };
 
+// A throwaway content system, so tests never touch real content or accounts.
+const content = {
+  DATABASE_URL: "file:./.test-data/website.db", MEDIA_DIR: ".test-data/media", SITE_URL: "",
+  PAYLOAD_SECRET: "made-up-secret-used-only-by-automated-tests", ALLOW_FIRST_OWNER: "true",
+};
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -14,8 +20,13 @@ export default defineConfig({
     channel: "msedge",
     trace: "retain-on-failure",
   },
+  // The admin tests change pages, so they run after the page tests.
+  projects: [
+    { name: "website", testIgnore: "admin.spec.ts" },
+    { name: "admin", testMatch: "admin.spec.ts", dependencies: ["website"] },
+  ],
   webServer: [
     { command: "node tests/stand-in-crm.mjs", url: "http://127.0.0.1:3102/health", env: crm },
-    { env: crm, command: "npm run build && npx next start --hostname 127.0.0.1 --port 3101", url: "http://127.0.0.1:3101", timeout: 180_000 },
+    { env: { ...crm, ...content }, command: "node tests/fresh-content.mjs && npm run content:setup && npm run build && npx next start --hostname 127.0.0.1 --port 3101", url: "http://127.0.0.1:3101", timeout: 240_000 },
   ],
 });

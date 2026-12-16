@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { ages, programs } from "@/content/programs";
-import { site } from "@/content/site";
+import { ages, type ClassChoice } from "@/content/crm-classes";
 import { PROGRAM_CODES, STEP_ONE, STEP_TWO, academicYears, addDays, ageNote, isoDate, validate, type Enquiry, type Errors, type Field } from "@/lib/enquiry";
 import { WhatsAppButton } from "./WhatsApp";
 
 const EMPTY: Enquiry = { parentName: "", phone: "", email: "", childFirstName: "", childLastName: "", dateOfBirth: "", program: "", academicYear: "", visitDate: "", message: "", consent: false };
 const focus = (id: string) => document.getElementById(id)?.focus();
 
-export function EnquiryForm() {
+export function EnquiryForm({ classes, tel, phone }: { classes: ClassChoice[]; tel: string; phone: string }) {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [step, setStep] = useState<1 | 2>(1);
@@ -142,7 +141,7 @@ export function EnquiryForm() {
 
   return (
     <div className="formbox" ref={box}>
-      <noscript><p>This form needs JavaScript. Please call us on <a href={site.tel}>{site.phone}</a> instead.</p></noscript>
+      <noscript><p>This form needs JavaScript. Please call us on <a href={tel}>{phone}</a> instead.</p></noscript>
       {/* Locked until this code is running. Otherwise an early press would make the browser send the form itself,
           and method="get" (the default) would put a family's details in the web address. */}
       <form noValidate method="post" onSubmit={submit} aria-label="Admission enquiry">
@@ -168,11 +167,11 @@ export function EnquiryForm() {
           {field("program", "Class", (p) => (
             <select {...p} required>
               <option value="">Choose a class</option>
-              {programs.map((x) => <option key={x.crmCode} value={x.crmCode}>{x.name}, ages {ages(x)}</option>)}
+              {classes.map((x) => <option key={x.crmCode} value={x.crmCode}>{x.name}, ages {ages(x)}</option>)}
               <option value="DAYCARE">Daycare</option>
             </select>
           ))}
-          <p className="note" role="status">{ageNote(values)}</p>
+          <p className="note" role="status">{ageNote(values, classes)}</p>
           {field("academicYear", "Academic year", (p) => <select {...p} required>{years.map((y) => <option key={y}>{y}</option>)}</select>)}
           {field("visitDate", optional("Preferred visit date"), (p) => <input {...p} type="date" min={today ? addDays(today, 1) : undefined} />, "Monday to Saturday. We'll call to confirm a time")}
           {field("message", optional("Anything you'd like us to know?"), (p) => <textarea {...p} rows={3} maxLength={500} />)}
@@ -194,7 +193,7 @@ export function EnquiryForm() {
       {status === "failed" && (
         <div id="result" tabIndex={-1} role="alert">
           <h3>Sorry, we couldn&apos;t confirm your enquiry.</h3>
-          <p>Your details are still here. Please try again, or call us on <a href={site.tel}>{site.phone}</a>.</p>
+          <p>Your details are still here. Please try again, or call us on <a href={tel}>{phone}</a>.</p>
           <WhatsAppButton className="link">Message us on WhatsApp</WhatsAppButton>
         </div>
       )}

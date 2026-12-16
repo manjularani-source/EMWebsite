@@ -1,19 +1,5 @@
-export type Program = {
-  slug: string;
-  name: string;
-  minAge: number;
-  maxAge: number;
-  /** Value of the CRM's Programme list. Changing one breaks enquiry mapping. */
-  crmCode: string;
-  short: string;
-  text: string;
-  focus: string[];
-  photo: string;
-};
-
-export const ages = (p: Pick<Program, "minAge" | "maxAge">) => `${p.minAge}–${p.maxAge}`;
-
-export const programs: Program[] = [
+/** Approved class content, copied into the content system once by `npm run content:setup`. Later edits happen in /admin. */
+export const programs = [
   {
     "slug": "playgroup",
     "name": "Playgroup",
@@ -29,8 +15,7 @@ export const programs: Program[] = [
       "Art and craft",
       "Physical coordination",
       "Playing with others"
-    ],
-    "photo": "Toddlers in sensory play"
+    ]
   },
   {
     "slug": "nursery",
@@ -46,8 +31,7 @@ export const programs: Program[] = [
       "Mathematical thinking",
       "Collaborative projects",
       "Self-care"
-    ],
-    "photo": "Nursery children with picture books"
+    ]
   },
   {
     "slug": "pp1",
@@ -63,8 +47,7 @@ export const programs: Program[] = [
       "Science exploration",
       "Creative writing",
       "Social studies"
-    ],
-    "photo": "A PP1 child writing or sorting"
+    ]
   },
   {
     "slug": "pp2",
@@ -80,8 +63,7 @@ export const programs: Program[] = [
       "Numeracy and reasoning",
       "Critical thinking",
       "Project-based learning"
-    ],
-    "photo": "PP2 children working on a project"
+    ]
   },
   {
     "slug": "grade-1",
@@ -95,8 +77,7 @@ export const programs: Program[] = [
       "Reading",
       "Writing",
       "Critical thinking"
-    ],
-    "photo": "Grade 1 children reading"
+    ]
   },
   {
     "slug": "grade-2",
@@ -110,27 +91,6 @@ export const programs: Program[] = [
       "Academic depth",
       "Character development",
       "Creativity"
-    ],
-    "photo": "Grade 2 children in discussion"
+    ]
   }
-];
-
-/** Sections that wait for the school's own content. */
-export const awaited = [
-  {
-    "title": "Learning objectives",
-    "text": "What children should know or be able to do by the end of the year"
-  },
-  {
-    "title": "Activities",
-    "text": "Five or six examples from this class"
-  },
-  {
-    "title": "Milestones",
-    "text": "What parents can expect to notice"
-  },
-  {
-    "title": "A typical day",
-    "text": "The timetable for this class"
-  }
-];
+] as const;

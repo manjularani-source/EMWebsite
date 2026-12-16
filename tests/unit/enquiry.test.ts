@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { programs } from "@/content/programs";
 import { PROGRAM_CODES, academicYears, addDays, ageNote, mobileDigits, validate, type Enquiry } from "@/lib/enquiry";
 
 const TODAY = "2026-12-16"; // a Wednesday
@@ -51,7 +52,7 @@ describe("academic years", () => {
 });
 
 describe("age note", () => {
-  const note = (dateOfBirth: string, program = "NURSERY") => ageNote({ program, dateOfBirth, academicYear: "2027-28" });
+  const note = (dateOfBirth: string, program = "NURSERY") => ageNote({ program, dateOfBirth, academicYear: "2027-28" }, [...programs]);
   it("stays quiet inside the usual range and for daycare", () => {
     expect(note("2024-06-01")).toBe(""); // turns 3 on 1 June
     expect(note("2022-06-02")).toBe(""); // still 4 on 1 June

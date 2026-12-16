@@ -1,0 +1,50 @@
+# Updating the website
+
+Sign in at `/admin`. These accounts are only for the website. They do not open the CRM, and CRM accounts do not open this.
+
+## Who can do what
+
+| Role | Can |
+|---|---|
+| Owner | Everything, including adding and removing people |
+| Editor | Create, publish and delete content and photos |
+| Contributor | Save drafts and upload photos. Cannot publish |
+
+Passwords need at least 12 characters. Five wrong tries lock an account for 15 minutes. If someone forgets theirs, an owner sets a new one under **People**.
+
+## Change something
+
+1. Open the page or item, such as **Daycare**.
+2. Edit the words. Open a list row to change it, or drag it to reorder.
+3. **Save Draft** keeps the change private. The arrow button opens a preview only staff can see.
+4. **Publish changes** puts it on the website straight away.
+
+Made a mistake? Open **Versions**, choose an earlier one and restore it.
+
+If you see **Document locked**, a colleague is editing that page. Wait for them, or take over if you know they have finished.
+
+## Where things are
+
+| To change | Open |
+|---|---|
+| Phone, WhatsApp, email, address, map | Contact details |
+| The line at the top of every page | Announcements. Dates take effect within an hour |
+| A class's ages, description, objectives, timetable | Classes |
+| What parents say | Testimonials |
+| Words, photos and Google text on a page | That page, under Pages |
+
+Daycare hours are also mentioned in the text of the Homepage, Programs overview, Daycare and Admissions pages. If they change, update each one as well as Contact details.
+
+**Gallery, Events and Articles** can be prepared now, but their pages are not designed yet, so nothing in them shows on the website. The privacy policy is changed by the developer because it needs legal review.
+
+## Photos of children
+
+Every photo asks whether a child can be recognised. If yes, it cannot be published until you tick that the parents' written permission is on file. Tick it only when you hold that permission for every recognisable child.
+
+If a parent withdraws permission, open the photo, untick the box and choose **Unpublish**. The photo stops showing at once. Delete it as well if the parent asks, and do not restore an older version of it.
+
+Location and other hidden phone details are removed from every upload. Never put a child's name in the description.
+
+## Markers
+
+Dashed boxes mark missing photos and content. "To confirm" labels disappear when you clear **Still to confirm** on that page. The website cannot pass its release check while any remain.

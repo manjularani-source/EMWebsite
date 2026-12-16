@@ -1,7 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { whatsappChoices } from "@/content/site";
+
+/** Generic text only: never put anything typed into the form in these links. */
+const CHOICES = [
+  { label: "General enquiry", text: "Hello ExtraMile Preschool, I'd like to know more about the school." },
+  { label: "Book a school visit", text: "Hello ExtraMile Preschool, I'd like to book a school visit." },
+  { label: "Daycare", text: "Hello ExtraMile Preschool, I'd like to know more about daycare." },
+];
 
 const open = () => (document.getElementById("chat") as HTMLDialogElement | null)?.showModal();
 
@@ -11,7 +17,7 @@ export function WhatsAppButton({ className, children }: { className: string; chi
 }
 
 /** The floating button and its chooser. Rendered once, in the layout. */
-export function WhatsApp() {
+export function WhatsApp({ number }: { number: string }) {
   return (
     <>
       <button type="button" className="btn wa" aria-label="WhatsApp us" onClick={open}>
@@ -20,7 +26,7 @@ export function WhatsApp() {
       </button>
       <dialog id="chat" aria-labelledby="chat-h">
         <h2 id="chat-h">What would you like to ask about?</h2>
-        {whatsappChoices.map((c) => <a key={c.label} className="btn ghost" target="_blank" rel="noopener" href={c.href}>{c.label}</a>)}
+        {CHOICES.map((c) => <a key={c.label} className="btn ghost" target="_blank" rel="noopener" href={`https://wa.me/91${number}?text=${encodeURIComponent(c.text)}`}>{c.label}</a>)}
         <form method="dialog"><button className="btn fill">Close</button></form>
       </dialog>
     </>

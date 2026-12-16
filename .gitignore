@@ -14,7 +14,8 @@ Reference Docs/
 # Local databases and uploads
 *.db
 *.db-*
-media/
+/media/
+/.test-data/
 
 # Test output and local tool settings
 test-results/

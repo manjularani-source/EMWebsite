@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^24.22.3 || >=26.13.1"
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3100",
@@ -13,13 +13,22 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check:release": "node scripts/check-release.mjs"
+    "check:release": "npm run build && node scripts/check-release.mjs",
+    "cms:types": "payload generate:importmap && payload generate:types",
+    "cms:migration": "payload migrate:create",
+    "content:setup": "payload migrate && payload run src/cms/setup.ts"
   },
   "dependencies": {
+    "@payloadcms/db-sqlite": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "graphql": "16.15.0",
     "next": "16.5.2",
+    "payload": "3.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -30,5 +39,13 @@
     "@types/react-dom": "19.3.0",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "monaco-editor": {
+      "dompurify": "3.5.1"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.28.2"
+    }
   }
 }

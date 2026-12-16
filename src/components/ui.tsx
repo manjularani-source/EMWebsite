@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
+import type { Media } from "@/payload-types";
 
 /**
  * Anything marked data-draft is unfinished: a missing photo, an unanswered question or an
@@ -14,8 +15,18 @@ export function Photo({ title = "Photo needed", children, className = "" }: { ti
   );
 }
 
-export function ToConfirm({ children }: { children: ReactNode }) {
-  return <p><span className="tbc" data-draft="confirm">To confirm: {children}</span></p>;
+/** A published photo, or the marker saying which one is needed. */
+export function Picture({ image, needed, className = "", eager = false }: { image?: number | Media | null; needed: string; className?: string; eager?: boolean }) {
+  if (!image || typeof image === "number" || !image.url) return <Photo className={className}>{needed}</Photo>;
+  const sizes = [image.sizes?.w480, image.sizes?.w960, image].filter((s) => s?.url && s.width);
+  return (
+    <img className={`photo real ${className}`} src={image.url} alt={image.alt} width={image.width ?? undefined} height={image.height ?? undefined}
+      srcSet={sizes.map((s) => `${s!.url} ${s!.width}w`).join(", ")} sizes="(min-width: 900px) 50vw, 100vw" loading={eager ? "eager" : "lazy"} />
+  );
+}
+
+export function ToConfirm({ children }: { children?: string | null }) {
+  return children && <p><span className="tbc" data-draft="confirm">To confirm: {children}</span></p>;
 }
 
 export function Waiting({ items, suffix }: { items: { title: string; text: string }[]; suffix: string }) {
@@ -35,41 +46,50 @@ export function Button({ href, kind = "fill", children }: { href: string; kind?:
   return <Link className={className} href={href}>{children}</Link>;
 }
 
-export function Hero({ title, text, photo, kicker, children }: { title: ReactNode; text: string; photo: string; kicker?: string; children: ReactNode }) {
+type HeroContent = { title: string; highlight?: string | null; text: string; photo?: number | Media | null };
+
+export function Hero({ hero, needed, kicker, children }: { hero: HeroContent; needed: string; kicker?: string; children: ReactNode }) {
   return (
     <div className="hero inner">
       <div className="wrap">
         <div>
           {kicker && <p className="age-big">{kicker}</p>}
-          <h1>{title}</h1>
-          <p>{text}</p>
+          <h1>{hero.title}{hero.highlight && <> <span>{hero.highlight}</span></>}</h1>
+          <p>{hero.text}</p>
           <div className="acts">{children}</div>
         </div>
-        <div className="scene"><Photo className="big">{photo}</Photo></div>
+        <div className="scene"><Picture className="big" image={hero.photo} needed={needed} eager /></div>
       </div>
     </div>
   );
 }
 
-export function Invite({ title = "Come and see for yourself", text = "Meet the team, see the classrooms and ask us anything.", href = site.book }: { title?: string; text?: string; href?: string }) {
+export function Invite({ heading = "Come and see for yourself", text = "Meet the team, see the classrooms and ask us anything.", href = site.book }: { heading?: string; text?: string; href?: string }) {
   return (
     <section className="visit">
       <div className="wrap closing">
-        <div><h2>{title}</h2><p className="lead">{text}</p></div>
+        <div><h2>{heading}</h2><p className="lead">{text}</p></div>
         <Button href={href} kind="light">Book a School Visit</Button>
       </div>
     </section>
   );
 }
 
-export function Points({ items }: { items: { title: string; text: string }[] }) {
-  return <div className="ways">{items.map((i) => <div key={i.title}><h3>{i.title}</h3><p>{i.text}</p></div>)}</div>;
+type Point = { title: string; text: string };
+
+export function Points({ items }: { items?: Point[] | null }) {
+  return <div className="ways">{items?.map((i) => <div key={i.title}><h3>{i.title}</h3><p>{i.text}</p></div>)}</div>;
 }
 
 export function Rows({ items }: { items: [string, ReactNode][] }) {
   return <dl className="rows">{items.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}</dl>;
 }
 
-export function Ticks({ items }: { items: string[] }) {
-  return <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul>;
+/** Editable rows with a title and text. */
+export function PointRows({ items }: { items?: Point[] | null }) {
+  return <Rows items={(items ?? []).map((i) => [i.title, i.text])} />;
+}
+
+export function Ticks({ items }: { items?: { text: string }[] | null }) {
+  return <ul>{items?.map((i) => <li key={i.text}>{i.text}</li>)}</ul>;
 }
