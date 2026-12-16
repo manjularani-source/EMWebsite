@@ -3,7 +3,8 @@ import type { CollectionConfig, Field } from "payload";
 import { CRM_CLASSES } from "@/content/crm-classes";
 import { publishable } from "./access";
 import { playerAddress } from "@/lib/instagram";
-import { line, lines, list, para, photo, seo } from "./fields";
+import { videoPlayer } from "@/lib/video";
+import { album, line, lines, list, para, photo, seo } from "./fields";
 
 const slug: Field = {
   name: "slug", label: "Web address", type: "text", required: true, unique: true, maxLength: 60,
@@ -11,8 +12,10 @@ const slug: Field = {
   admin: { description: "The last part of the page's address. Changing it breaks old links." },
 };
 const order: Field = { name: "order", type: "number", required: true, defaultValue: 10, admin: { description: "Lower numbers come first.", position: "sidebar" } };
+/** 8 Mar 2027, not 03/08/2027, which reads as 3 August here. */
+const DAY = { date: { displayFormat: "d MMM yyyy" } };
 const preview = (address: string) => `/preview?path=${encodeURIComponent(address)}`;
-const NOT_SHOWN = "Not on the website yet: its page still needs a design. You can prepare entries now.";
+const VIDEO_PERMISSION = "No child can be recognised, or their parents agreed in writing to this video being on the website";
 
 const Media: CollectionConfig = {
   slug: "media",
@@ -102,8 +105,8 @@ const Announcements: CollectionConfig = {
       { label: "Daycare", value: "/daycare" }, { label: "Campus", value: "/campus" }, { label: "Contact", value: "/contact" },
     ] },
     { type: "row", fields: [
-      { name: "from", label: "Show from", type: "date" },
-      { name: "until", label: "Show until", type: "date" },
+      { name: "from", label: "Show from", type: "date", admin: DAY },
+      { name: "until", label: "Show until", type: "date", admin: DAY },
     ] },
   ],
 };
@@ -111,16 +114,31 @@ const Announcements: CollectionConfig = {
 const Gallery: CollectionConfig = {
   slug: "gallery",
   labels: { singular: "Album", plural: "Gallery" },
-  admin: { useAsTitle: "title", group: "Content", description: NOT_SHOWN },
-  fields: [line("title", "Title"), { name: "date", type: "date" }, list("photos", "Photos", [{ ...photo("photo", "A photo for this album"), required: true } as Field], { minRows: 1 })],
+  admin: { useAsTitle: "title", group: "Content", description: "Not shown on the website. Add photos of celebrations under Events instead." },
+  fields: [line("title", "Title"), { name: "date", type: "date", admin: DAY }, list("photos", "Photos", [{ ...photo("photo", "A photo for this album"), required: true } as Field], { minRows: 1 })],
 };
 
 const Events: CollectionConfig = {
   slug: "events",
   labels: { singular: "Event", plural: "Events" },
   defaultSort: "-date",
-  admin: { useAsTitle: "title", defaultColumns: ["title", "date", "_status"], group: "Content", description: NOT_SHOWN },
-  fields: [line("title", "Title"), { name: "date", type: "date", required: true }, line("time", "Time", { required: false, max: 60 }), para("text", "Description"), photo("photo", "A photo for this event")],
+  admin: { useAsTitle: "title", defaultColumns: ["title", "date", "_status"], group: "Content", preview: () => preview("/events"),
+    description: "Celebrations and special days. The Events page, its menu link and the homepage section appear once one is published." },
+  fields: [
+    line("title", "Title", { max: 100, help: "For example: Annual Day" }),
+    { type: "row", fields: [{ name: "date", type: "date", admin: DAY, required: true }, line("time", "Time", { required: false, max: 60, help: "For a coming event, such as 10 AM to 12 noon" })] },
+    para("text", "Description", { help: "Two or three lines are enough. Never include a child's name." }),
+    photo("photo", "Shown first, and on the homepage", "Main photo"),
+    album("photos", "More photos", "Up to 24"),
+    list("videos", "Videos", [
+      line("title", "Title", { max: 80, help: "For example: Our dance performance. Never include a child's name." }),
+      { name: "link", label: "Instagram or YouTube link", type: "text", required: true,
+        validate: (v: unknown) => (typeof v === "string" && videoPlayer(v) !== null) || "Choose Share, then Copy link, on an Instagram reel or YouTube video, and paste it here",
+        admin: { description: "The video must be public on Instagram, or public or unlisted on YouTube." } },
+      photo("cover", "A picture shown before the video plays", "Cover photo"),
+      { name: "permissionOnFile", label: VIDEO_PERMISSION, type: "checkbox", defaultValue: false },
+    ], { maxRows: 6 }),
+  ],
 };
 
 const Articles: CollectionConfig = {
@@ -128,7 +146,7 @@ const Articles: CollectionConfig = {
   labels: { singular: "Article", plural: "Articles" },
   defaultSort: "-date",
   admin: { useAsTitle: "title", defaultColumns: ["title", "date", "_status"], group: "Content", preview: (doc) => preview(`/blog/${doc?.slug ?? ""}`), description: "The blog. The newest date comes first." },
-  fields: [line("title", "Title"), slug, { name: "date", type: "date", defaultValue: () => new Date().toISOString(), admin: { position: "sidebar", description: "Shown on the article." } },
+  fields: [line("title", "Title"), slug, { name: "date", type: "date", defaultValue: () => new Date().toISOString(), admin: { ...DAY, position: "sidebar", description: "Shown on the article." } },
     para("summary", "Summary", { max: 300 }), photo("photo", "Main photo"),
     list("sections", "Sections", [line("heading", "Heading", { required: false }), para("text", "Text", { max: 6000, help: "Leave an empty line between paragraphs. Start each line with a hyphen and a space to make a list." })], { minRows: 1 }), seo],
 };
@@ -145,9 +163,41 @@ const Videos: CollectionConfig = {
       validate: (v: unknown) => (typeof v === "string" && playerAddress(v) !== null) || "In Instagram, open the reel or post, choose Share, then Copy link, and paste it here",
       admin: { description: "The post must be public on Instagram." } },
     photo("cover", "A picture shown before the video plays", "Cover photo"),
-    { name: "permissionOnFile", label: "No child can be recognised, or their parents agreed in writing to this video being on the website", type: "checkbox", defaultValue: false },
+    { name: "permissionOnFile", label: VIDEO_PERMISSION, type: "checkbox", defaultValue: false },
     order,
   ],
 };
 
-export const collections = [Media, Classes, Testimonials, Announcements, Gallery, Events, Articles, Videos].map(publishable);
+const Team: CollectionConfig = {
+  slug: "team",
+  labels: { singular: "Team member", plural: "Our team" },
+  defaultSort: "order",
+  admin: { useAsTitle: "name", defaultColumns: ["name", "role", "order", "_status"], group: "Content", preview: () => preview("/about"),
+    description: "Shown on the About page, after the founder. The section appears once one person is published." },
+  fields: [
+    line("name", "Name", { max: 80, help: "As they would like parents to see it." }),
+    line("role", "Role", { max: 80, help: "For example: Nursery teacher" }),
+    line("experience", "Qualifications or experience", { required: false, max: 120, help: "Only what you can confirm. For example: 6 years with young children" }),
+    para("about", "About them", { required: false, max: 500, help: "Two or three friendly lines." }),
+    photo("photo", "A clear photo of this person, head and shoulders"),
+    { name: "permissionOnFile", label: "This person agreed to appear on the website", type: "checkbox", defaultValue: false },
+    order,
+  ],
+};
+
+const Awards: CollectionConfig = {
+  slug: "awards",
+  labels: { singular: "Award", plural: "Awards" },
+  defaultSort: "-year",
+  admin: { useAsTitle: "title", defaultColumns: ["title", "year", "_status"], group: "Content", preview: () => preview("/"),
+    description: "Real awards only. Shown on the homepage, newest first. The section appears once one is published." },
+  fields: [
+    line("title", "Award", { max: 120 }),
+    line("givenBy", "Given by", { max: 120 }),
+    { name: "year", label: "Year", type: "number", required: true, min: 2000, max: 2100 },
+    para("text", "Description", { required: false, max: 400 }),
+    photo("photo", "The certificate, trophy or presentation"),
+  ],
+};
+
+export const collections = [Media, Classes, Testimonials, Announcements, Gallery, Events, Articles, Videos, Team, Awards].map(publishable);

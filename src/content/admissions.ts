@@ -53,5 +53,41 @@ export const faqs = [
   {
     "question": "Where are you?",
     "answer": "HIG 98/E/1, Huda Layout, opposite Aparna Sarovar, Nallagandla, Hyderabad 500019. We open at 8 AM, Monday to Friday. You can also visit on a Saturday if you book first."
+  },
+  {
+    "question": "Can we visit before we decide?",
+    "answer": "Yes, please do. Visits are from Monday to Saturday. Book first, so someone is free to show you around."
+  },
+  {
+    "question": "How do you teach?",
+    "answer": "Mostly through play. Activities are inspired by Dr. Howard Gardner's Multiple Intelligences framework, so children learn through stories, numbers, music, movement, art and nature."
+  },
+  {
+    "question": "Which languages will my child hear?",
+    "answer": "Telugu or Hindi forms the foundation, with English for wider communication."
+  },
+  {
+    "question": "How do you keep children safe?",
+    "answer": "The campus is CCTV-monitored, and children leave only with an authorised adult. Furniture is rounded, materials are non-toxic, and the child-sized washrooms are cleaned regularly."
+  },
+  {
+    "question": "What if my child cries in the first few days?",
+    "answer": "Many children do, and that's all right. You'll meet the class teacher and get help preparing for a smooth first day. Our blog also has ideas you can try at home."
+  },
+  {
+    "question": "How will I know how my child is doing?",
+    "answer": "Teachers observe and record milestones, interests and growth, with no tests or grades in the early years. We also share news in a parents' WhatsApp group and send updates about your own child's day."
+  },
+  {
+    "question": "How do you handle difficult behaviour?",
+    "answer": "With kindness and positive reinforcement, never punishment. Children practise understanding their feelings and making friends."
+  },
+  {
+    "question": "Do you provide meals?",
+    "answer": "Please send meals and snacks from home."
+  },
+  {
+    "question": "Which documents will I need?",
+    "answer": "None for your first visit. When you confirm the seat, bring the birth certificate, photographs, proof of identity and address, and medical and immunisation records. The full list is on this page."
   }
 ];

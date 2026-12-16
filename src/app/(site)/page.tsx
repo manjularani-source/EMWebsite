@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { InstagramVideos } from "@/components/InstagramVideos";
+import { EventCards } from "@/components/EventCards";
 import { Reviews } from "@/components/Reviews";
 import { SmartTabs } from "@/components/SmartTabs";
+import { Videos } from "@/components/Videos";
 import { Button, Picture, SearchData, Shots, Ticks, photosIn } from "@/components/ui";
 import { ART_ICONS, type ArtIcon } from "@/components/smart-icons";
 import { ages } from "@/content/crm-classes";
-import { site } from "@/content/site";
+import { googleRating, site } from "@/content/site";
 import { schoolData } from "@/lib/seo";
-import { getClasses, getContact, getPage, getTestimonials, getVideos, pageMetadata } from "@/server/content";
+import { getAwards, getClasses, getContact, getEvents, getPage, getTestimonials, getVideos, pageMetadata } from "@/server/content";
 
 export const generateMetadata = () => pageMetadata("home");
 
@@ -16,7 +17,7 @@ const SPACES: [ArtIcon, string][] = [["art", "Learning corners"], ["nature", "Ou
 const REVIEW_ART: ArtIcon[][] = [["self", "people"], ["home", "art"], ["people", "music"]];
 
 export default async function Home() {
-  const [page, curriculum, contact, classes, voices, videos] = await Promise.all([getPage("home"), getPage("curriculum"), getContact(), getClasses(), getTestimonials(), getVideos()]);
+  const [page, curriculum, contact, classes, voices, videos, events, awards] = await Promise.all([getPage("home"), getPage("curriculum"), getContact(), getClasses(), getTestimonials(), getVideos(), getEvents(), getAwards()]);
   const { hero } = page;
   const photos = photosIn(page.spaces.photos);
   return (
@@ -36,7 +37,15 @@ export default async function Home() {
         </div>
       </div>
 
-      <div className="facts"><div className="wrap"><ul>{page.facts?.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}</ul></div></div>
+      <section className="facts">
+        <div className="wrap">
+          <h2>ExtraMile at a glance</h2>
+          <ul>
+            {page.facts?.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}
+            <li><b>{googleRating.score} on Google</b>From {googleRating.reviews} reviews, {googleRating.checked}</li>
+          </ul>
+        </div>
+      </section>
 
       <section>
         <div className="wrap">
@@ -85,11 +94,21 @@ export default async function Home() {
         </div>
       </section>
 
+      {!!events.length && (
+        <section>
+          <div className="wrap">
+            <h2>Events and celebrations</h2>
+            <EventCards events={events.slice(0, 3)} />
+            <p className="more"><Button href="/events" kind="ghost">See all events</Button></p>
+          </div>
+        </section>
+      )}
+
       {!!videos.length && (
         <section>
           <div className="wrap">
             <h2>See us on Instagram</h2>
-            <InstagramVideos videos={videos} />
+            <Videos videos={videos} />
             {contact.instagram && <p className="more"><Button href={contact.instagram} kind="ghost">Follow us on Instagram</Button></p>}
           </div>
         </section>
@@ -99,16 +118,31 @@ export default async function Home() {
         <div className="wrap">
           <h2>{page.parents.heading}</h2>
           {!!voices.length && <Reviews reviews={voices.map((v, i) => ({ id: v.id, name: v.name, relation: v.relation, text: v.text, stars: v.stars, picture: <Picture image={v.photo} art={REVIEW_ART[i % REVIEW_ART.length]} /> }))} />}
-          {/* Rating checked by hand on 16 December 2026, so the date is shown with it. Live Google data can replace it later. */}
           <div className="google" data-later="google-reviews">
             <div className="score">
-              <p className="num">4.9</p>
-              <div><p className="stars" role="img" aria-label="4.9 out of 5 stars">★★★★★</p><p>72 reviews on <b>Google</b>, December 2026</p></div>
+              <p className="num">{googleRating.score}</p>
+              <div><p className="stars" role="img" aria-label={`${googleRating.score} out of 5 stars`}>★★★★★</p><p>{googleRating.reviews} reviews on <b>Google</b>, {googleRating.checked}</p></div>
               <Button href={contact.map} kind="ghost">Read them on Google</Button>
             </div>
           </div>
         </div>
       </section>
+
+      {!!awards.length && (
+        <section className="warm">
+          <div className="wrap">
+            <h2>Awards and recognition</h2>
+            <ul className="awards">
+              {awards.map((a) => (
+                <li key={a.id}>
+                  <Picture image={a.photo} />
+                  <div><h3>{a.title}</h3><p>{a.givenBy}, {a.year}</p>{a.text && <p>{a.text}</p>}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="visit">
         <div className="wrap two">

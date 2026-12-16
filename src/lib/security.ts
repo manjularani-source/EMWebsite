@@ -20,7 +20,7 @@ export function securityHeaders({ siteUrl = process.env.SITE_URL, statistics = p
     `img-src 'self' blob: data:${google.data}`,
     "font-src 'self' data:",
     `connect-src 'self'${google.data}`,
-    "frame-src 'self' https://www.instagram.com", // videos, only after a visitor presses play
+    "frame-src 'self' https://www.instagram.com https://www.youtube-nocookie.com", // videos, only after a visitor presses play
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

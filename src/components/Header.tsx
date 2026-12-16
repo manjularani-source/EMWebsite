@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import emblem from "@/assets/emblem.png";
 import wordmark from "@/assets/wordmark.png";
-import { menu, site } from "@/content/site";
+import { site, type menu } from "@/content/site";
 
-export function Header() {
+export function Header({ items }: { items: typeof menu }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -33,7 +33,7 @@ export function Header() {
         </Link>
         <nav id="nav" className={open ? "open" : undefined} aria-label="Main">
           <ul>
-            {menu.map((m) => (
+            {items.map((m) => (
               <li key={m.href}>
                 <Link href={m.href} aria-current={path === m.href ? "page" : undefined} onClick={() => setOpen(false)}>{m.label}</Link>
               </li>

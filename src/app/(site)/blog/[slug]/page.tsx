@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Invite, Picture, SearchData } from "@/components/ui";
-import { articleDate } from "@/lib/dates";
+import { schoolDate } from "@/lib/dates";
 import { paragraphs } from "@/lib/paragraphs";
 import { articleData, pageDetails, trailData } from "@/lib/seo";
 import { getArticles, publishedArticleSlugs } from "@/server/content";
@@ -35,7 +35,7 @@ export default async function ArticlePage({ params }: Props) {
         <article className="wrap prose post">
           <nav className="trail" aria-label="Breadcrumb"><ol><li><Link href="/">Home</Link></li><li><Link href="/blog">Blog</Link></li></ol></nav>
           <h1>{article.title}</h1>
-          <p className="byline">By ExtraMile Preschool{article.date && <>, <time dateTime={article.date.slice(0, 10)}>{articleDate(article.date)}</time></>}</p>
+          <p className="byline">By ExtraMile Preschool{article.date && <>, <time dateTime={article.date.slice(0, 10)}>{schoolDate(article.date)}</time></>}</p>
           <p className="summary">{article.summary}</p>
           <Picture image={article.photo} eager />
           {article.sections?.map((s) => (

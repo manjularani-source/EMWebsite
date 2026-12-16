@@ -12,6 +12,13 @@ export const publishProblem = (collection: string, entry: Record<string, unknown
   if (collection === "videos" && entry.permissionOnFile !== true) {
     return { path: "permissionOnFile", message: "This video cannot be published until this is confirmed." };
   }
+  if (collection === "team" && entry.permissionOnFile !== true) {
+    return { path: "permissionOnFile", message: "This person cannot be published until they have agreed." };
+  }
+  if (collection === "events") {
+    const missing = ((entry.videos ?? []) as { permissionOnFile?: boolean | null }[]).findIndex((v) => v.permissionOnFile !== true);
+    if (missing >= 0) return { path: `videos.${missing}.permissionOnFile`, message: "This video cannot be published until this is confirmed." };
+  }
   return null;
 };
 

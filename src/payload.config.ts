@@ -25,6 +25,7 @@ export default buildConfig({
     // The default fetches pictures from Gravatar, which would share staff email fingerprints.
     avatar: "default",
     theme: "light",
+    dateFormat: "d MMM yyyy, h:mm a",
     meta: { titleSuffix: " | ExtraMile website", robots: "noindex, nofollow" },
     importMap: { baseDir: here },
     components: { graphics: { Logo: "/cms/Logo#Logo" } },

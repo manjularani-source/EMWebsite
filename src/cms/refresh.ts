@@ -4,4 +4,5 @@ import { revalidatePath } from "next/cache";
 export function refreshSite({ req }: { req: { context?: Record<string, unknown> } }) {
   if (req.context?.setup) return;
   revalidatePath("/(site)", "layout");
+  revalidatePath("/sitemap.xml");
 }

@@ -75,6 +75,8 @@ export interface Config {
     events: Event;
     articles: Article;
     videos: Video;
+    team: Team;
+    awards: Award;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,6 +93,8 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
+    team: TeamSelect<false> | TeamSelect<true>;
+    awards: AwardsSelect<false> | AwardsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -321,7 +325,7 @@ export interface Announcement {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Not on the website yet: its page still needs a design. You can prepare entries now.
+ * Not shown on the website. Add photos of celebrations under Events instead.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "gallery".
@@ -344,21 +348,52 @@ export interface Gallery {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Not on the website yet: its page still needs a design. You can prepare entries now.
+ * Celebrations and special days. The Events page, its menu link and the homepage section appear once one is published.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
   id: number;
+  /**
+   * For example: Annual Day
+   */
   title: string;
   date: string;
+  /**
+   * For a coming event, such as 10 AM to 12 noon
+   */
   time?: string | null;
+  /**
+   * Two or three lines are enough. Never include a child's name.
+   */
   text: string;
   /**
-   * A photo for this event. Only published photos appear on the website.
+   * Shown first, and on the homepage. Only published photos appear on the website.
    */
   photo?: (number | null) | Media;
+  /**
+   * Up to 24. Only published photos appear on the website.
+   */
+  photos?: (number | Media)[] | null;
+  videos?:
+    | {
+        /**
+         * For example: Our dance performance. Never include a child's name.
+         */
+        title: string;
+        /**
+         * The video must be public on Instagram, or public or unlisted on YouTube.
+         */
+        link: string;
+        /**
+         * A picture shown before the video plays. Only published photos appear on the website.
+         */
+        cover?: (number | null) | Media;
+        permissionOnFile?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -434,6 +469,63 @@ export interface Video {
    * Lower numbers come first.
    */
   order: number;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Shown on the About page, after the founder. The section appears once one person is published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team".
+ */
+export interface Team {
+  id: number;
+  /**
+   * As they would like parents to see it.
+   */
+  name: string;
+  /**
+   * For example: Nursery teacher
+   */
+  role: string;
+  /**
+   * Only what you can confirm. For example: 6 years with young children
+   */
+  experience?: string | null;
+  /**
+   * Two or three friendly lines.
+   */
+  about?: string | null;
+  /**
+   * A clear photo of this person, head and shoulders. Only published photos appear on the website.
+   */
+  photo?: (number | null) | Media;
+  permissionOnFile?: boolean | null;
+  /**
+   * Lower numbers come first.
+   */
+  order: number;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Real awards only. Shown on the homepage, newest first. The section appears once one is published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "awards".
+ */
+export interface Award {
+  id: number;
+  title: string;
+  givenBy: string;
+  year: number;
+  text?: string | null;
+  /**
+   * The certificate, trophy or presentation. Only published photos appear on the website.
+   */
+  photo?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -521,6 +613,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'videos';
         value: number | Video;
+      } | null)
+    | ({
+        relationTo: 'team';
+        value: number | Team;
+      } | null)
+    | ({
+        relationTo: 'awards';
+        value: number | Award;
       } | null)
     | ({
         relationTo: 'users';
@@ -720,6 +820,16 @@ export interface EventsSelect<T extends boolean = true> {
   time?: T;
   text?: T;
   photo?: T;
+  photos?: T;
+  videos?:
+    | T
+    | {
+        title?: T;
+        link?: T;
+        cover?: T;
+        permissionOnFile?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -761,6 +871,36 @@ export interface VideosSelect<T extends boolean = true> {
   cover?: T;
   permissionOnFile?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team_select".
+ */
+export interface TeamSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  experience?: T;
+  about?: T;
+  photo?: T;
+  permissionOnFile?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "awards_select".
+ */
+export interface AwardsSelect<T extends boolean = true> {
+  title?: T;
+  givenBy?: T;
+  year?: T;
+  text?: T;
+  photo?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -849,6 +989,9 @@ export interface Home {
      */
     secondPhoto?: (number | null) | Media;
   };
+  /**
+   * Short facts you can prove. The Google rating is added after them.
+   */
   facts?:
     | {
         title: string;

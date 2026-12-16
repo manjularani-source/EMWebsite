@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
 
 // Made-up accounts in the throwaway test content system (see tests/fresh-content.mjs).
@@ -18,9 +19,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 test.afterAll(async () => { for (const c of Object.values(as)) await c.dispose(); });
 
 /** A real photo carrying a location, as phones add. */
-const photoFile = async (name: string) => ({
+const photoFile = async (name: string, width = 1200, height = 800) => ({
   name, mimeType: "image/jpeg",
-  buffer: await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#EC5218" } })
+  buffer: await sharp({ create: { width, height, channels: 3, background: "#EC5218" } })
     .withExif({ IFD0: { Copyright: "secret-phone-detail" }, IFD3: { GPSLatitude: "17/1 28/1 0/1", GPSLatitudeRef: "N" } }).jpeg().toBuffer(),
 });
 const upload = async (who: Person, data: object, query = "?draft=true") =>
@@ -237,8 +238,87 @@ test("an editor's published changes appear on the website straight away", async 
   // Types whose pages are still to be designed can be prepared.
   const photo = (await list("media"))[0].id;
   await publish("gallery", { title: "Test album", photos: [{ photo }] });
-  await publish("events", { title: "Test event", date: "2027-01-10T00:00:00.000Z", text: "Details" });
   await publish("articles", { title: "Test article", slug: "test-article", summary: "Short", sections: [{ text: "Body" }], seo: { title: "T", description: "D" } });
+});
+
+test("team, events and awards appear only once published, with their photos and videos", async ({ browser }) => {
+  test.slow();
+  const before = await page("/");
+  for (const words of ["Awards and recognition", "Events and celebrations", 'href="/events"']) expect(before).not.toContain(words);
+  expect(await page("/about")).not.toContain("Our team");
+  expect((await as.visitor.get("/events")).status()).toBe(404);
+
+  const publish = async (address: string, data: object) => as.editor.post(`${API}/${address}`, { data: { ...data, _status: "published" } });
+  const photos: number[] = [];
+  for (const n of [1, 2, 3, 4]) {
+    const made = await as.editor.post(`${API}/media`, { multipart: { file: await photoFile(`album-${n}.jpg`, 900, 1600), _payload: JSON.stringify({ alt: `Album photo ${n}`, identifiableChild: "no", _status: "published" }) } });
+    expect(made.status()).toBe(201);
+    photos.push((await made.json()).doc.id);
+  }
+  const hidden = (await (await upload("editor", { alt: "Unpublished photo", identifiableChild: "yes" })).json()).doc.id;
+  const person = { name: "Test Teacher", role: "Nursery teacher", experience: "6 years with young children", about: "Loves stories and songs.", photo: photos[0], order: 10 };
+  expect((await publish("team", person)).status(), "no agreement ticked").toBe(400);
+  expect((await publish("team", { ...person, permissionOnFile: true })).status()).toBe(201);
+  expect((await publish("team", { ...person, name: "Second Teacher", photo: undefined, about: undefined, permissionOnFile: true, order: 20 })).status()).toBe(201);
+  const video = { title: "Our dance", link: "https://youtu.be/abcDEF12_-3" };
+  const event = { title: "Test Annual Day", date: "2025-03-08T06:30:00.000Z", text: "Songs and dances.\n\n- One\n- Two", photo: photos[1], photos: [photos[1], photos[2], photos[3], hidden] };
+  expect((await publish("events", { ...event, videos: [video] })).status(), "no video permission").toBe(400);
+  const made = await publish("events", { ...event, videos: [{ ...video, permissionOnFile: true }] });
+  expect(made.status()).toBe(201);
+  const id = (await made.json()).doc.id;
+  expect((await publish("events", { title: "Test open day", date: "2090-01-10T06:30:00.000Z", time: "10 AM to 12 noon", text: "Come and see us." })).status()).toBe(201);
+  expect((await publish("awards", { title: "Test award", givenBy: "Test organisation", year: 2024, text: "For tests only", photo: photos[0] })).status()).toBe(201);
+  expect(await page("/sitemap.xml")).toContain("/events<");
+  expect(await page("/events")).not.toContain("Unpublished photo");
+
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [{ origin: "http://127.0.0.1:3101", localStorage: [{ name: "statistics", value: "no" }] }] } });
+  const visitor = await context.newPage();
+  const outside: string[] = [];
+  await visitor.route(/youtube/, (r) => { outside.push(r.request().url()); return r.fulfill({ contentType: "text/html", body: "<p>Player</p>" }); });
+  for (const width of [360, 1200, 1280]) {
+    await visitor.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/about", "/events"]) {
+      await visitor.goto(path);
+      const name = `${path} at ${width}`;
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), name).toBeLessThanOrEqual(0);
+      expect(await visitor.evaluate(() => {
+        const boxes = [...document.querySelectorAll(".bar > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width).sort((a, b) => a.left - b.left);
+        return boxes.some((r, i) => i > 0 && r.left < boxes[i - 1]!.right) || document.querySelector(".bar")!.getBoundingClientRect().height > 80;
+      }), `header ${name}`).toBe(false);
+      const { violations } = await new AxeBuilder({ page: visitor }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), name).toEqual([]);
+    }
+  }
+  // Tall phone photos keep the shape of the place they are in, at every width.
+  const home = await (await as.editor.get(`${API}/globals/home?depth=0`)).json();
+  const shown = { hero: { ...home.hero, photo: photos[0], secondPhoto: photos[1] }, daycare: { ...home.daycare, photo: photos[2] }, spaces: { ...home.spaces, photos: [photos[0], photos[1], photos[2]].map((photo) => ({ photo })) } };
+  expect((await as.editor.post(`${API}/globals/home`, { data: { ...shown, _status: "published" } })).status()).toBe(200);
+  for (const width of [360, 1280]) {
+    await visitor.setViewportSize({ width, height: 900 });
+    const shape = async (path: string, selector: string) => {
+      await visitor.goto(path);
+      const box = (await visitor.locator(selector).first().boundingBox())!;
+      return Math.round((box.width / box.height) * 100) / 100;
+    };
+    expect(await shape("/", ".scene img.big"), `main photo at ${width}`).toBe(1);
+    expect(await shape("/", ".scene img.small"), `small photo at ${width}`).toBe(1);
+    expect(await shape("/about", ".team img"), `team photo at ${width}`).toBe(1);
+    expect(await shape("/", ".care img"), `daycare photo at ${width}`).toBe(1.33);
+    expect(await shape("/events", ".album img"), `event photo at ${width}`).toBe(1.33);
+    expect(await shape("/", ".posts img"), `event card at ${width}`).toBeGreaterThan(1.5);
+  }
+  await visitor.goto("/");
+  await expect(visitor.getByRole("heading", { name: "Awards and recognition" })).toBeVisible();
+  await visitor.getByRole("link", { name: "Test Annual Day" }).click();
+  await expect(visitor).toHaveURL(`/events#event-${id}`);
+  await expect(visitor.locator(".event h3")).toHaveText(["Test open day", "Test Annual Day"]);
+  // The main photo was also chosen for the album, so it shows once.
+  await expect(visitor.locator(`#event-${id} .album img`)).toHaveCount(3);
+  expect(outside).toEqual([]);
+  await visitor.getByRole("button", { name: "Play on YouTube: Our dance" }).click();
+  await expect(visitor.frameLocator("iframe").getByText("Player")).toBeVisible();
+  expect(outside).toHaveLength(1);
+  await context.close();
 });
 
 test("the admin screens work for an editor, and hide publishing from a contributor", async ({ browser }) => {

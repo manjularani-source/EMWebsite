@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Invite, Picture } from "@/components/ui";
 import { ARTICLE_ART } from "@/components/smart-icons";
-import { articleDate } from "@/lib/dates";
+import { schoolDate } from "@/lib/dates";
 import { pageDetails } from "@/lib/seo";
 import { getArticles } from "@/server/content";
 
@@ -25,7 +25,7 @@ export default async function Blog() {
                 <div>
                   <h2><Link href={`/blog/${a.slug}`}>{a.title}</Link></h2>
                   <p>{a.summary}</p>
-                  {a.date && <time dateTime={a.date.slice(0, 10)}>{articleDate(a.date)}</time>}
+                  {a.date && <time dateTime={a.date.slice(0, 10)}>{schoolDate(a.date)}</time>}
                 </div>
               </li>
             ))}

@@ -1,11 +1,11 @@
 import { Button, Hero, Invite, Picture, Points, ToConfirm, photosIn } from "@/components/ui";
 import { site } from "@/content/site";
-import { getPage, pageMetadata } from "@/server/content";
+import { getPage, getTeam, pageMetadata } from "@/server/content";
 
 export const generateMetadata = () => pageMetadata("about");
 
 export default async function About() {
-  const page = await getPage("about");
+  const [page, team] = await Promise.all([getPage("about"), getTeam()]);
   return (
     <>
       <Hero hero={page.hero} art={["people", "self", "art"]}>
@@ -35,6 +35,25 @@ export default async function About() {
           </div>
         </div>
       </section>
+      {!!team.length && (
+        <section id="team">
+          <div className="wrap">
+            <h2>Our team</h2>
+            <p className="lead">The people who will care for your child.</p>
+            <ul className="team">
+              {team.map((t) => (
+                <li key={t.id}>
+                  <Picture image={t.photo} art={["people"]} />
+                  <h3>{t.name}</h3>
+                  <p className="role">{t.role}</p>
+                  {t.experience && <p>{t.experience}</p>}
+                  {t.about && <p>{t.about}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
       <section className="warm"><div className="wrap"><h2>{page.values.heading}</h2><Points items={page.values.items} /></div></section>
       <section><div className="wrap"><h2>{page.commitment.heading}</h2><p className="lead">{page.commitment.text}</p></div></section>
       <Invite {...page.invite} />

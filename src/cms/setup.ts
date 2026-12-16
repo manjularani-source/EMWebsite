@@ -13,6 +13,11 @@ import { programs } from "../content/programs";
 const text = (items: readonly string[]) => items.map((t) => ({ text: t }));
 const rows = (items: [string, string][]) => items.map(([title, t]) => ({ title, text: t }));
 
+const glance = rows([
+  ["Since 2013", "Led by our founder, G V Manjula Rani"], ["Ages 2 to 8", "Six classes, Playgroup to Grade 2"], ["From 18 months", "Daycare for little ones"],
+  ["Till 8 PM", "Daycare, Monday to Friday"], ["In Nallagandla", "Opposite Aparna Sarovar"],
+]);
+
 const pages: [GlobalSlug, Record<string, unknown>][] = [
   ["contact", {
     phone: "90329 18223", whatsapp: "90329 18223", email: "extramile.contact@gmail.com",
@@ -121,7 +126,7 @@ const pages: [GlobalSlug, Record<string, unknown>][] = [
   // Last on purpose: a saved homepage marks the first setup as finished.
   ["home", {
     hero: { title: "Where every child learns", highlight: "their own way", text: "Discover a preschool where curiosity, creativity, communication and confidence come together." },
-    facts: rows([["Ages 2 to 8", "Playgroup to Grade 2"], ["All 8 intelligences", "Planned across every week"], ["Daycare till 8 PM", "Monday to Friday"], ["In Nallagandla", "Opposite Aparna Sarovar"]]),
+    facts: glance,
     smart: { heading: "Eight ways to be smart", text: "Some children learn best through words and stories. Others need movement, music, art or nature. Our classrooms are inspired by Dr. Howard Gardner's Multiple Intelligences framework, so there is a way in for every child." },
     classes: { heading: "A place for every age", text: "One school from first steps into group life to confident early primary learning." },
     daycare: {
@@ -180,6 +185,24 @@ if (!(await payload.kv.has(BLOG))) {
   }
   await payload.kv.set(BLOG, { at: new Date().toISOString() });
   filled++;
+}
+
+// Also once only: a website set up before this gets the newer facts and questions. Anything the school changed itself is kept.
+const NEWER = "setup:glance-and-questions";
+if (!(await payload.kv.has(NEWER))) {
+  const home = await payload.findGlobal({ slug: "home", depth: 0, draft: true });
+  if (home._status === "published" && home.facts?.map((f) => f.title).join() === "Ages 2 to 8,All 8 intelligences,Daycare till 8 PM,In Nallagandla") {
+    await payload.updateGlobal({ slug: "home", data: { facts: glance, _status: "published" }, context });
+    filled++;
+  }
+  const admissions = await payload.findGlobal({ slug: "admissions", depth: 0, draft: true });
+  const asked = admissions.questions.items ?? [];
+  const missing = faqs.filter((f) => !asked.some((a) => a.question === f.question));
+  if (admissions._status === "published" && missing.length) {
+    await payload.updateGlobal({ slug: "admissions", data: { questions: { ...admissions.questions, items: [...asked, ...missing] }, _status: "published" }, context });
+    filled++;
+  }
+  await payload.kv.set(NEWER, { at: new Date().toISOString() });
 }
 console.log(filled ? `Content ready: ${filled} parts filled in.` : "Content already set up. Nothing was changed.");
 process.exit(0);

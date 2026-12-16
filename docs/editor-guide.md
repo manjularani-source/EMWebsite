@@ -31,11 +31,33 @@ If you see **Document locked**, a colleague is editing that page. Wait for them,
 | The line at the top of every page | Announcements. Dates take effect within an hour |
 | A class's ages, description, objectives, timetable | Classes |
 | What parents say | Testimonials. One shows at a time, lowest order number first |
+| ExtraMile at a glance | Homepage, under Pages |
+| Questions parents ask | Admissions, under Pages, then Questions |
+| Teachers and staff | Our team |
+| Events, with photos and videos | Events |
+| Awards | Awards |
 | Words, photos and Google text on a page | That page, under Pages |
 
 Daycare hours are also mentioned in the text of the Homepage, Programs overview, Daycare and Admissions pages. If they change, update each one as well as Contact details.
 
-**Gallery and Events** can be prepared now, but their pages are not designed yet, so nothing in them shows on the website. The privacy policy is changed by the developer because it needs legal review.
+**Gallery** is not shown on the website. Use Events for photos of celebrations. The privacy policy is changed by the developer because it needs legal review.
+
+## Our team
+
+Open **Our team**, then **Create New**. Add the person's name, role, a few friendly lines and a photo. Tick the box once they have agreed to appear. The section shows on the About page as soon as one person is published. Lower order numbers come first. When someone leaves, unpublish them.
+
+## Events and celebrations
+
+1. Open **Events**, then **Create New**. Add the title, date and two or three lines.
+2. Choose a **Main photo**, and up to 24 **More photos**. You can select several at once. Describe each one, answer the question about children, then choose **Publish**, not Save Draft.
+3. For a video, put it on Instagram or YouTube first, then paste its link under **Videos**. On YouTube it can be **Unlisted**, so only people with the link, or on this website, see it. Video files cannot be uploaded here.
+4. **Publish changes**. The Events page, its menu link and the homepage section appear with the first event.
+
+Future dates show under "Coming up" and move to "Celebrations so far" the next day. The homepage shows the three with the latest dates.
+
+## Awards
+
+Open **Awards**, then **Create New**. Add the award, who gave it, the year, a photo of the certificate or trophy and a short description. The section appears on the homepage with the first one.
 
 ## Blog articles
 

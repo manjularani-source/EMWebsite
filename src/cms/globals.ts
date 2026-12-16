@@ -38,7 +38,7 @@ const page = (slug: string, label: string, address: string, fields: Field[]): Gl
 const pages = [
   page("home", "Homepage", "/", [
     hero("A child absorbed in an activity, face to camera or in profile", [photo("secondPhoto", "Teacher and child", "Small photo")]),
-    points("facts", "Four quick facts", { minRows: 4, maxRows: 4 }),
+    points("facts", "ExtraMile at a glance", { minRows: 4, maxRows: 7, admin: { description: "Short facts you can prove. The Google rating is added after them." } }),
     section("smart", "Eight intelligences"),
     section("classes", "Classes"),
     section("daycare", "Daycare", [lines("points", "Points"), photo("photo", "Daycare rest or activity space")]),

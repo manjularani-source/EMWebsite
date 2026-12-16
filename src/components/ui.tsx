@@ -44,6 +44,10 @@ export function photosIn(rows?: { photo?: number | Media | null }[] | null) {
   return (rows ?? []).flatMap((r) => published(r.photo) ?? []);
 }
 
+/** The same, for plain lists. A photo chosen twice shows once. */
+export const photosOf = (images: (number | Media | null | undefined)[]) =>
+  images.flatMap((i) => published(i) ?? []).filter((p, i, all) => all.findIndex((q) => q.id === p.id) === i);
+
 export function Shots({ photos }: { photos: Media[] }) {
   return <div className={`shots n${photos.length}`}>{photos.map((p) => <Picture key={p.id} image={p} />)}</div>;
 }

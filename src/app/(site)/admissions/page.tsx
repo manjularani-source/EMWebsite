@@ -33,7 +33,7 @@ export default async function Admissions() {
           <Ticks items={page.documents.items} />
         </div>
       </section>
-      <section>
+      <section id="questions">
         <div className="wrap"><h2>{page.questions.heading}</h2><div className="faq">{page.questions.items?.map((f) => <details key={f.question}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div></div>
       </section>
     </>

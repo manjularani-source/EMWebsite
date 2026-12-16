@@ -11,6 +11,10 @@ export const para = (name: string, label: string, { required = true, help, max =
 export const photo = (name: string, help: string, label = "Photo"): Field =>
   ({ name, label, type: "upload", relationTo: "media", admin: { description: `${help}. Only published photos appear on the website.` } });
 
+/** Several photos at once, so staff can choose them all in one go. */
+export const album = (name: string, label: string, help: string): Field =>
+  ({ name, label, type: "upload", relationTo: "media", hasMany: true, maxRows: 24, admin: { description: `${help}. Only published photos appear on the website.` } });
+
 export const list = (name: string, label: string, fields: Field[], options: Partial<ArrayField> = {}): Field =>
   ({ name, label, type: "array", fields, ...options, admin: { initCollapsed: true, components: { RowLabel: "/cms/RowLabel#RowLabel" }, ...options.admin } } as ArrayField);
 

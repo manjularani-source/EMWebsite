@@ -8,7 +8,7 @@ import { WhatsApp } from "@/components/WhatsApp";
 import { menu, site } from "@/content/site";
 import { robotsTag } from "@/lib/seo";
 import { statisticsId } from "@/lib/statistics";
-import { getAnnouncement, getContact, isPreview } from "@/server/content";
+import { getAnnouncement, getContact, getEvents, isPreview } from "@/server/content";
 import "./globals.css";
 
 // Pages are rebuilt when content is published, and hourly so dated announcements come and go.
@@ -29,7 +29,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#EC5218" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [contact, announcement, preview] = await Promise.all([getContact(), getAnnouncement(), isPreview()]);
+  const [contact, announcement, preview, events] = await Promise.all([getContact(), getAnnouncement(), isPreview(), getEvents()]);
+  const items = menu.filter((m) => m.href !== "/events" || events.length);
   // Staff checking drafts are not visitors, so they are never counted.
   const statistics = preview ? null : statisticsId();
   return (
@@ -38,7 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <a className="skip" href="#main">Skip to content</a>
         {preview && <div className="preview">Preview: unpublished changes are showing. <form method="post" action="/preview/exit"><button>Close preview</button></form></div>}
         {announcement && <p className="notice">{announcement.text}{announcement.linkTo && announcement.linkText && <> <Link href={announcement.linkTo}>{announcement.linkText}</Link></>}</p>}
-        <Header />
+        <Header items={items} />
         <main id="main" tabIndex={-1}>{children}</main>
         <footer>
           <div className="wrap">
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </div>
             <div>
               <h2>Explore</h2>
-              <ul>{menu.filter((m) => m.href !== "/contact").map((m) => <li key={m.href}><Link href={m.href}>{m.label}</Link></li>)}</ul>
+              <ul>{items.filter((m) => m.href !== "/contact").map((m) => <li key={m.href}><Link href={m.href}>{m.label}</Link></li>)}<li><Link href="/admissions#questions">Questions parents ask</Link></li></ul>
             </div>
             <div>
               <h2>Contact</h2>
