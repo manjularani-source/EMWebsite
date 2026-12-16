@@ -73,7 +73,7 @@ Parents do not see these sections until they are filled in, so they can follow a
 ## 7. Google and alerts
 
 - [ ] Google reviews: a link to your reviews is enough for launch. Showing them live needs a Google Cloud account with a payment card
-- [ ] Gmail app password, typed by you into the settings file, so failed-enquiry alerts work
+- [x] Gmail app password: entered on 16 December 2026, and the test alert was sent and received
 - [ ] Optional: Google Analytics ID, starting `G-`
 - [ ] Google listing: correct the PIN to 500019 and opening time to 8 AM
 

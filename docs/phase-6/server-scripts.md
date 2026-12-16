@@ -67,4 +67,4 @@ Run on 16 December 2026 on the school's PC, in a throwaway folder:
 | Two updates at once | Second refused |
 | Setup, with imitation system commands: first run, repeat, live, web server refusing the settings | As expected. The CRM's web settings stayed as they were after a refusal |
 
-On the real server the same day: the service manager, web server, HTTPS certificate, user permissions, backup and restore all worked. So did the phone and WhatsApp page. **Not yet seen there:** the nightly backup and a failed update.
+On the real server the same day: the service manager, web server, HTTPS certificate, user permissions, backup and restore all worked. So did the phone and WhatsApp page. The first nightly backup ran at 21:30. **Not yet seen there:** a failed update.

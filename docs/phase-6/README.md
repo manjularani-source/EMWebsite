@@ -84,7 +84,7 @@ Choose a quiet morning, early in the week, not during an admissions event. The C
 6. Send one enquiry marked as a test and find it in My Day.
 7. Change the two DNS records.
 8. Check both addresses, HTTPS, every page, the form, WhatsApp, calls, `/admin`, email on the domain and the CRM.
-9. Send the alert email test, with the Gmail app password in place.
+9. Email alerts are already on (16 December 2026). Run `deploy.ps1 -SetupEmail` again only if the app password changes.
 
 HTTPS is set up once the domain points to the server, so the first few minutes may show a warning. Some visitors may see the old starter page for a while, usually hours and occasionally longer. It has no enquiry form, so no enquiries are lost there.
 
@@ -116,7 +116,7 @@ HTTPS is set up once the domain points to the server, so the first few minutes m
 - [ ] Written permission is on file for every photo used
 - [ ] The privacy policy has been reviewed
 - [ ] Someone is named to erase closed website enquiries after three months, with a monthly reminder. Older CRM enquiries are not covered by this policy and stay, as the school asked; the adviser should say how long they may be kept
-- [ ] The alert email has arrived at both addresses
+- [ ] The alert email has arrived at both addresses. Sent to both on 16 December 2026; the school confirmed one
 - [x] A restore has been tested (website, on the server, 16 December 2026)
 - [x] The CRM's website entrance is blocked from the internet (16 December 2026)
 - [ ] The site has been checked on a real iPhone and Android phone
