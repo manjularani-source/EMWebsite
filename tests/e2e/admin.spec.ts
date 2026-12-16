@@ -250,6 +250,7 @@ test("the admin screens work for an editor, and hide publishing from a contribut
     const problems: string[] = [];
     const outside: string[] = [];
     screen.on("pageerror", (e) => problems.push(e.message));
+    screen.on("console", (m) => /Content.Security.Policy/i.test(m.text()) && problems.push(m.text()));
     screen.on("request", (r) => !r.url().startsWith("http://127.0.0.1") && /^https?:/.test(r.url()) && outside.push(r.url()));
     await screen.goto("/admin");
     await screen.getByLabel("Email").fill(people[who]);

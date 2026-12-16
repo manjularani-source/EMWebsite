@@ -1,0 +1,23 @@
+import { expect, test } from "vitest";
+import { securityHeaders } from "@/lib/security";
+
+const read = (options: Parameters<typeof securityHeaders>[0]) => Object.fromEntries(securityHeaders(options).map((h) => [h.key, h.value]));
+
+test("only this website is allowed while statistics are off", () => {
+  const headers = read({ siteUrl: "https://extramilepreschool.in", statistics: "", development: false });
+  expect(headers["Content-Security-Policy"]).not.toMatch(/https?:|\*|unsafe-eval/);
+  expect(headers["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
+  expect(headers["Strict-Transport-Security"]).toBe("max-age=2592000");
+});
+
+test("Google is allowed only with a valid statistics ID", () => {
+  const policy = (statistics: string) => read({ siteUrl: "", statistics, development: false })["Content-Security-Policy"];
+  expect(policy("G-TEST12345")).toContain("https://*.googletagmanager.com");
+  expect(policy("G-TEST12345; script-src *")).not.toContain("google");
+});
+
+test("HTTPS is not demanded on this computer", () => {
+  const headers = read({ siteUrl: "", statistics: "", development: false });
+  expect(headers["Strict-Transport-Security"]).toBeUndefined();
+  expect(headers["Content-Security-Policy"]).not.toContain("upgrade");
+});
