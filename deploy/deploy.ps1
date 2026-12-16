@@ -7,6 +7,8 @@
   .\deploy\deploy.ps1 -Setup test        # Once: prepares the private test address. Asks for the root password.
   .\deploy\deploy.ps1                    # Installs the latest saved version of the website
   .\deploy\deploy.ps1 -FirstOwner        # Once: opens sign-up until you have made the owner account
+  .\deploy\deploy.ps1 -ConnectCrm        # Connects the enquiry form to the CRM. Asks for the root password.
+  .\deploy\deploy.ps1 -DisconnectCrm     # Switches that off again
   .\deploy\deploy.ps1 -DownloadBackups   # Makes a backup and copies all of them to this PC
   .\deploy\deploy.ps1 -ListBackups       # Shows the backups on the server
   .\deploy\deploy.ps1 -Restore NAME      # Puts one of them back
@@ -18,6 +20,8 @@ param(
   [switch]$Check,
   [ValidateSet("test", "live")] [string]$Setup,
   [switch]$FirstOwner,
+  [switch]$ConnectCrm,
+  [switch]$DisconnectCrm,
   [switch]$DownloadBackups,
   [string]$BackupsTo = "D:\ExtraMileBackups\website",
   [switch]$ListBackups,
@@ -80,6 +84,13 @@ if ($Setup) {
 if ($FirstOwner) {
   Step "Opening sign-up for the owner account (type the root password when asked)"
   Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-first-owner.sh") "server-first-owner.sh"
+  return
+}
+
+if ($ConnectCrm -or $DisconnectCrm) {
+  $mode = if ($ConnectCrm) { "on" } else { "off" }
+  Step "Switching the CRM connection $mode (type the root password when asked)"
+  Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-connect-crm.sh") "server-connect-crm.sh $mode"
   return
 }
 
