@@ -9,6 +9,7 @@
   .\deploy\deploy.ps1 -FirstOwner        # Once: opens sign-up until you have made the owner account
   .\deploy\deploy.ps1 -ConnectCrm        # Connects the enquiry form to the CRM. Asks for the root password.
   .\deploy\deploy.ps1 -DisconnectCrm     # Switches that off again
+  .\deploy\deploy.ps1 -SetupEmail        # Sets up email alerts. Asks for a Gmail app password, then the root password.
   .\deploy\deploy.ps1 -DownloadBackups   # Makes a backup and copies all of them to this PC
   .\deploy\deploy.ps1 -ListBackups       # Shows the backups on the server
   .\deploy\deploy.ps1 -Restore NAME      # Puts one of them back
@@ -22,6 +23,7 @@ param(
   [switch]$FirstOwner,
   [switch]$ConnectCrm,
   [switch]$DisconnectCrm,
+  [switch]$SetupEmail,
   [switch]$DownloadBackups,
   [string]$BackupsTo = "D:\ExtraMileBackups\website",
   [switch]$ListBackups,
@@ -43,7 +45,8 @@ function Invoke-Web($command) {
 
 # Sends scripts as text through one connection, so the root password is asked for once.
 # $log keeps a copy of the result on this PC. Leave it out when the result shows a password.
-function Invoke-Root([string[]]$files, $command, $log) {
+# $secrets go through the connection only, one base64 line each, and are never saved on this PC.
+function Invoke-Root([string[]]$files, $command, $log, [string[]]$secrets = @()) {
   $work = Join-Path $env:TEMP ("extramile-website-" + [Guid]::NewGuid().ToString("N"))
   New-Item -ItemType Directory $work | Out-Null
   try {
@@ -56,8 +59,8 @@ function Invoke-Root([string[]]$files, $command, $log) {
     while ($true) {
       # The server closes the connection if the password takes about two minutes, so start only when it is ready.
       Read-Host "Do NOT type the password here. Press Enter first; the next line asks for it" -AsSecureString | Out-Null
-      $packed |
-        & ssh -p $Port -o ServerAliveInterval=30 "root@$Server" "d=`$(mktemp -d) && tr -d '\r\n' | base64 -d | tar -xzf - -C `$d && bash `$d/$command 2>&1; code=`$?; rm -rf `$d; exit `$code" |
+      @($packed) + $secrets |
+        & ssh -p $Port -o ServerAliveInterval=30 "root@$Server" "d=`$(mktemp -d) && read -r p && echo `$p | tr -d '\r' | base64 -d | tar -xzf - -C `$d && bash `$d/$command 2>&1; code=`$?; rm -rf `$d; exit `$code" |
         ForEach-Object { Write-Host $_; if ($log) { Add-Content $log $_ } }
       if ($LASTEXITCODE -ne 255) { break }
       Write-Host "The server did not let us in, or the connection dropped. Check the password and try again (Ctrl+C stops)." -ForegroundColor Red
@@ -101,6 +104,26 @@ if ($ConnectCrm -or $DisconnectCrm) {
   $mode = if ($ConnectCrm) { "on" } else { "off" }
   Step "Switching the CRM connection $mode (type the root password when asked)"
   Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-connect-crm.sh") "server-connect-crm.sh $mode" "$env:TEMP\extramile-connect-crm.log"
+  return
+}
+
+if ($SetupEmail) {
+  # The addresses stay in .env.local on this PC, because they are private and do not belong in Git.
+  $local = @{}
+  Get-Content (Join-Path $Root ".env.local") | Where-Object { $_ -match '^(ALERT_EMAIL_TO|SMTP_USER)=(.+)$' } | ForEach-Object { $local[$Matches[1]] = $Matches[2].Trim() }
+  if (-not $local.ALERT_EMAIL_TO -or -not $local.SMTP_USER) { throw "Fill in ALERT_EMAIL_TO and SMTP_USER in .env.local first." }
+  Step "Email alerts"
+  Write-Host "Sent from: $($local.SMTP_USER)"
+  Write-Host "Sent to:   $($local.ALERT_EMAIL_TO)"
+  while ($true) {
+    $typed = Read-Host "Gmail APP password for $($local.SMTP_USER), 16 letters (hidden)" -AsSecureString
+    $pass = [Net.NetworkCredential]::new("", $typed).Password -replace '\s', ''
+    if ($pass -cmatch '^[a-z]{16}$') { break }
+    Write-Host "That is not an app password. It has 16 small letters and no numbers. Try again (Ctrl+C stops)." -ForegroundColor Red
+  }
+  $secrets = $local.ALERT_EMAIL_TO, $local.SMTP_USER, $pass | ForEach-Object { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_)) }
+  Write-Host "Now the server." -ForegroundColor Yellow
+  Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-email.sh") "server-email.sh" "$env:TEMP\extramile-email.log" $secrets
   return
 }
 

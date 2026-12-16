@@ -12,6 +12,7 @@ Everything starts from [deploy/deploy.ps1](../../deploy/deploy.ps1) on the schoo
 | `.\deploy\deploy.ps1 -FirstOwner` | Once. Opens sign-up until the owner account exists, then closes it. Closes after 15 minutes regardless. Asks for the `root` password |
 | `.\deploy\deploy.ps1 -ConnectCrm` | Backs up the CRM, blocks its enquiry entrance from the internet, gives both programs a new key and checks it. The CRM restarts. If a step fails, the earlier settings return. Asks for the `root` password |
 | `.\deploy\deploy.ps1 -DisconnectCrm` | Removes the key, so the form tells parents to call. Asks for the `root` password |
+| `.\deploy\deploy.ps1 -SetupEmail` | Sets up email alerts: asks for the Gmail app password (hidden), then the `root` password, and sends a test email. The settings are kept only if Gmail accepts it. Run it again whenever the app password changes |
 | `.\deploy\deploy.ps1 -DownloadBackups` | Makes a backup and copies all of them to `D:\ExtraMileBackups\website` |
 | `.\deploy\deploy.ps1 -ListBackups` | Lists the server's backups |
 | `.\deploy\deploy.ps1 -Restore NAME` | Puts one back |
