@@ -11,7 +11,7 @@ export default async function Programs() {
   const [page, classes] = await Promise.all([getPage("programs-page"), getClasses()]);
   return (
     <>
-      <Hero hero={page.hero} needed="Children from different classes together"><Button href={site.book}>Book a School Visit</Button></Hero>
+      <Hero hero={page.hero} art={["number", "body", "word"]}><Button href={site.book}>Book a School Visit</Button></Hero>
       <section className="warm">
         <div className="wrap">
           <h2>{page.classes.heading}</h2>

@@ -8,7 +8,7 @@ export default async function Curriculum() {
   const page = await getPage("curriculum");
   return (
     <>
-      <Hero hero={page.hero} needed="Children working on different activities in one classroom">
+      <Hero hero={page.hero} art={["art", "music", "number"]}>
         <Button href={site.book}>Book a School Visit</Button><Button href="/programs" kind="ghost">See our programs</Button>
       </Hero>
       <section>

@@ -2,39 +2,54 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import type { Media } from "@/payload-types";
+import { ART_ICONS, type ArtIcon } from "./smart-icons";
 
-/**
- * Anything marked data-draft is unfinished: a missing photo, an unanswered question or an
- * unconfirmed claim. `npm run check:release` fails while any of these remain.
+/*
+ * data-draft marks what must be settled before launch: `npm run check:release` fails while any remain.
+ * data-later marks what can follow after launch, such as photos. The same check only lists those.
  */
-export function Photo({ title = "Photo needed", children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
+
+/** A drawing that stands in until a real photo is uploaded. One main drawing and up to two small ones. */
+export function Art({ icons: [main, ...small], className = "" }: { icons: ArtIcon[]; className?: string }) {
   return (
-    <div className={`photo ${className}`} data-draft="photo">
-      <span><b>{title}</b>{children}</span>
+    <div className={`photo art ${className}`} data-later="photo" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <circle className="glow" cx="100" cy="100" r="62" />
+        <path className="main" transform="translate(58 58) scale(3.5)" d={ART_ICONS[main!]} />
+        {small.map((icon, i) => (
+          <g key={icon} transform={i ? "translate(44 152)" : "translate(152 50)"}>
+            <circle className="dot" r="21" /><path transform="translate(-12 -12)" d={ART_ICONS[icon]} />
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }
 
-/** A published photo, or the marker saying which one is needed. */
-export function Picture({ image, needed, className = "", eager = false }: { image?: number | Media | null; needed: string; className?: string; eager?: boolean }) {
-  if (!image || typeof image === "number" || !image.url) return <Photo className={className}>{needed}</Photo>;
-  const sizes = [image.sizes?.w480, image.sizes?.w960, image].filter((s) => s?.url && s.width);
+const published = (image?: number | Media | null) => (image && typeof image !== "number" && image.url ? image : null);
+
+/** A published photo, or the drawing that stands in for it. With no drawing, nothing is shown. */
+export function Picture({ image, art, className = "", eager = false }: { image?: number | Media | null; art?: ArtIcon[]; className?: string; eager?: boolean }) {
+  const photo = published(image);
+  if (!photo) return art ? <Art icons={art} className={className} /> : null;
+  const sizes = [photo.sizes?.w480, photo.sizes?.w960, photo].filter((s) => s?.url && s.width);
   return (
-    <img className={`photo real ${className}`} src={image.url} alt={image.alt} width={image.width ?? undefined} height={image.height ?? undefined}
+    <img className={`photo real ${className}`} src={photo.url!} alt={photo.alt} width={photo.width ?? undefined} height={photo.height ?? undefined}
       srcSet={sizes.map((s) => `${s!.url} ${s!.width}w`).join(", ")} sizes="(min-width: 900px) 50vw, 100vw" loading={eager ? "eager" : "lazy"} />
   );
 }
 
-export function ToConfirm({ children }: { children?: string | null }) {
-  return children && <p><span className="tbc" data-draft="confirm">To confirm: {children}</span></p>;
+/** Only the photos that have been uploaded, so one or two still look deliberate. */
+export function photosIn(rows?: { photo?: number | Media | null }[] | null) {
+  return (rows ?? []).flatMap((r) => published(r.photo) ?? []);
 }
 
-export function Waiting({ items, suffix }: { items: { title: string; text: string }[]; suffix: string }) {
-  return (
-    <div className="waiting">
-      {items.map((i) => <div key={i.title} data-draft="content"><b>{i.title}: {suffix}</b>{i.text}</div>)}
-    </div>
-  );
+export function Shots({ photos }: { photos: Media[] }) {
+  return <div className={`shots n${photos.length}`}>{photos.map((p) => <Picture key={p.id} image={p} />)}</div>;
+}
+
+export function ToConfirm({ children }: { children?: string | null }) {
+  return children && <p><span className="tbc" data-draft="confirm">To confirm: {children}</span></p>;
 }
 
 /** Facts about the page for search engines. Escaped, so edited text can never break out of the tag. */
@@ -53,7 +68,7 @@ export function Button({ href, kind = "fill", children }: { href: string; kind?:
 
 type HeroContent = { title: string; highlight?: string | null; text: string; photo?: number | Media | null };
 
-export function Hero({ hero, needed, kicker, trail, children }: { hero: HeroContent; needed: string; kicker?: string; trail?: ReactNode; children: ReactNode }) {
+export function Hero({ hero, art, kicker, trail, children }: { hero: HeroContent; art: ArtIcon[]; kicker?: string; trail?: ReactNode; children: ReactNode }) {
   return (
     <div className="hero inner">
       <div className="wrap">
@@ -64,7 +79,7 @@ export function Hero({ hero, needed, kicker, trail, children }: { hero: HeroCont
           <p>{hero.text}</p>
           <div className="acts">{children}</div>
         </div>
-        <div className="scene"><Picture className="big" image={hero.photo} needed={needed} eager /></div>
+        <div className="scene"><Picture className="big" image={hero.photo} art={art} eager /></div>
       </div>
     </div>
   );

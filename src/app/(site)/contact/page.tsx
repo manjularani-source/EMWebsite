@@ -13,7 +13,7 @@ export default async function Contact() {
     : [["Phone", phone], ["WhatsApp", contact.whatsapp]];
   return (
     <>
-      <Hero hero={page.hero} needed="School front, as seen from the road">
+      <Hero hero={page.hero} art={["pin", "word", "home"]}>
         <Button href={contact.tel}>Call {contact.phone}</Button><WhatsAppButton className="btn ghost">WhatsApp us</WhatsAppButton>
       </Hero>
       <section>

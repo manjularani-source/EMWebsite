@@ -11,7 +11,7 @@ export default async function Admissions() {
   return (
     <>
       {!!page.questions.items?.length && <SearchData data={questionData(page.questions.items)} />}
-      <Hero hero={page.hero} needed="A parent and child being welcomed at the entrance">
+      <Hero hero={page.hero} art={["home", "people", "self"]}>
         <Button href="#enquire">Book a School Visit</Button><Button href="#documents" kind="ghost">What to bring</Button>
       </Hero>
       <section className="warm" id="enquire">

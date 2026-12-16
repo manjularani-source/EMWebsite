@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SmartTabs } from "@/components/SmartTabs";
-import { Button, Picture, SearchData, Ticks } from "@/components/ui";
+import { Button, Picture, SearchData, Shots, Ticks, photosIn } from "@/components/ui";
+import { ART_ICONS, type ArtIcon } from "@/components/smart-icons";
 import { ages } from "@/content/crm-classes";
 import { site } from "@/content/site";
 import { schoolData } from "@/lib/seo";
@@ -8,11 +9,12 @@ import { getClasses, getContact, getPage, getTestimonials, pageMetadata } from "
 
 export const generateMetadata = () => pageMetadata("home");
 
-const SPACES = ["Classroom with children at work", "Outdoor play", "School entrance"];
+const SPACES: [ArtIcon, string][] = [["art", "Learning corners"], ["nature", "Outdoor play"], ["book", "Library"]];
 
 export default async function Home() {
   const [page, curriculum, contact, classes, voices] = await Promise.all([getPage("home"), getPage("curriculum"), getContact(), getClasses(), getTestimonials()]);
   const { hero } = page;
+  const photos = photosIn(page.spaces.photos);
   return (
     <>
       <SearchData data={schoolData(contact)} />
@@ -24,8 +26,8 @@ export default async function Home() {
             <div className="acts"><Button href={site.book}>Book a School Visit</Button><Button href="/curriculum" kind="ghost">Explore Our Curriculum</Button></div>
           </div>
           <div className="scene">
-            <Picture className="big" image={hero.photo} needed="A child absorbed in an activity, face to camera or in profile" eager />
-            <Picture className="small" image={hero.secondPhoto} needed="Teacher and child" eager />
+            <Picture className="big" image={hero.photo} art={["art", "music", "nature"]} eager />
+            <Picture className="small" image={hero.secondPhoto} art={["people"]} eager />
           </div>
         </div>
       </div>
@@ -60,7 +62,7 @@ export default async function Home() {
             <Ticks items={page.daycare.points} />
             <Button href={site.daycareEnquiry}>Ask about daycare</Button>
           </div>
-          <Picture image={page.daycare.photo} needed="Daycare rest or activity space" />
+          <Picture image={page.daycare.photo} art={["moon", "book", "self"]} />
         </div>
       </section>
 
@@ -74,7 +76,7 @@ export default async function Home() {
       <section className="warm">
         <div className="wrap">
           <h2>{page.spaces.heading}</h2>
-          <div className="shots">{SPACES.map((needed, i) => <Picture key={needed} image={page.spaces.photos?.[i]?.photo} needed={needed} />)}</div>
+          {photos.length ? <Shots photos={photos} /> : <ul className="spaces">{SPACES.map(([icon, name]) => <li key={name} data-later="photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ART_ICONS[icon]} /></svg>{name}</li>)}</ul>}
           <p className="more"><Button href="/campus" kind="ghost">See the campus</Button></p>
         </div>
       </section>
@@ -85,14 +87,13 @@ export default async function Home() {
           <div className="voices">
             {voices.map((v) => <figure key={v.id}><blockquote>{v.text}</blockquote><figcaption>{v.name}<span>{v.relation}</span></figcaption></figure>)}
           </div>
-          {/* Rating checked by hand on 16 December 2026. Replaced by live Google data in a later phase. */}
-          <div className="google" data-draft="google-reviews">
+          {/* Rating checked by hand on 16 December 2026, so the date is shown with it. Live Google data can replace it later. */}
+          <div className="google" data-later="google-reviews">
             <div className="score">
               <p className="num">4.9</p>
-              <div><p className="stars" role="img" aria-label="4.9 out of 5 stars">★★★★★</p><p>72 reviews on <b>Google</b></p></div>
+              <div><p className="stars" role="img" aria-label="4.9 out of 5 stars">★★★★★</p><p>72 reviews on <b>Google</b>, December 2026</p></div>
               <Button href={contact.map} kind="ghost">Read them on Google</Button>
             </div>
-            <ul className="slots">{[1, 2, 3].map((n) => <li key={n}><b>Google review {n}</b>Reviewer&apos;s name, stars, date and review, live from Google</li>)}</ul>
           </div>
         </div>
       </section>

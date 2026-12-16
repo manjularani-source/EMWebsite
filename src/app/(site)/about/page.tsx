@@ -1,4 +1,4 @@
-import { Button, Hero, Invite, Picture, Points, ToConfirm } from "@/components/ui";
+import { Button, Hero, Invite, Picture, Points, ToConfirm, photosIn } from "@/components/ui";
 import { site } from "@/content/site";
 import { getPage, pageMetadata } from "@/server/content";
 
@@ -8,7 +8,7 @@ export default async function About() {
   const page = await getPage("about");
   return (
     <>
-      <Hero hero={page.hero} needed="Teachers and children together">
+      <Hero hero={page.hero} art={["people", "self", "art"]}>
         <Button href={site.book}>Book a School Visit</Button><Button href="/curriculum" kind="ghost">How we teach</Button>
       </Hero>
       <section>
@@ -24,8 +24,8 @@ export default async function About() {
         </div>
       </section>
       <section>
-        <div className="wrap founder">
-          <Picture image={page.founder.photo} needed="Portrait of the founder" />
+        <div className={photosIn([page.founder]).length ? "wrap founder" : "wrap"}>
+          <Picture image={page.founder.photo} />
           <div>
             <h2>{page.founder.heading}</h2>
             <p className="contact-big">{page.founder.name}</p>
