@@ -1,6 +1,6 @@
 # Phase 4: connecting the website to the CRM
 
-**Status: live since 16 December 2026, 11:22. The website entrance is switched off until launch.** It was first built and tested on a separate copy with made-up data.
+**Status: live since 16 December 2026, 11:22. The private test website has been connected since 20:20 the same day.** It was first built and tested on a separate copy with made-up data.
 
 The CRM folder is now under Git, on this PC only:
 
@@ -71,10 +71,13 @@ It was reproduced on the unchanged copy. If test enquiries are deleted while rea
 - Checked from outside: the CRM answers, its pages load, sign-in is still required, and the website entrance is off.
 - A first attempt uploaded the files but did not install anything. The likely cause is the deploy script's second password prompt. An SSH key would avoid repeated passwords.
 
-## Still to do at launch
+## Connected, 16 December 2026, 20:20
 
-1. Add the blocking line to the live Caddy file **before** the key is added.
-2. Create the key and add it to both servers' settings.
-3. Send one test enquiry from the live website and find it in My Day.
+- Done with `deploy.ps1 -ConnectCrm`, after a CRM backup: `/var/lib/extramile/backups/crm-20261216-202025.db`.
+- From the internet the entrance answers 404 with nothing in it. On the server, a missing or wrong key is refused.
+- One marked test enquiry, **WEB-DD9MSZZ7**, went through the website's own enquiry address and the CRM confirmed it. The school still has to see it in the CRM and erase it.
+- It was sent on the server, not typed into the form in a browser. That is still to try on a phone.
 
-**To undo:** remove the key and restart. The entrance switches off and the rest of the CRM carries on.
+The connection stays in place when the public address is set up, because both use the same settings file.
+
+**To undo:** `deploy.ps1 -DisconnectCrm`. The entrance switches off and the rest of the CRM carries on.

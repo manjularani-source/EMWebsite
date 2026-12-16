@@ -58,7 +58,7 @@ Node.js on the server is shared with the CRM. It was already 24.22.3 on 16 Decem
 2. Back up the CRM and copy the backup off the server.
 3. Install the website beside the CRM. `test.extramilepreschool.in` asks for a shared password and stays hidden from Google.
 4. Create the owner account there.
-5. Leave the CRM connection off, so practice enquiries never reach real data.
+5. Leave the CRM connection off at first. It was connected that evening with the school's approval, so **every enquiry sent from the test website is now saved in the real CRM**. See [phase 4](../phase-4/README.md).
 6. Check that the CRM still works, then that a website backup can be restored.
 
 **Done on 16 December 2026** (version b80dac3), including the owner account and the school's own look on a phone. All pages answer, a backup was restored in 40 seconds, the website's user cannot read the CRM's data or settings, and the CRM answered throughout. CRM backups were copied to `D:\ExtraMileBackups` first. The phone and WhatsApp page appeared as planned during a restart. Still to prove: the first nightly backup.
@@ -78,7 +78,7 @@ Choose a quiet morning, early in the week, not during an admissions event. The C
 
 1. Agree that the release check passes and that you approve going live.
 2. Back up the CRM and the website. Copy both off the server.
-3. Block the CRM's website entrance from the internet and confirm it.
+3. Confirm that the CRM's website entrance is still blocked from the internet. Done on 16 December 2026, with the key.
 4. Create the key, add it to both programs and restart them.
 5. Build with the real address, `SEARCH_ENGINES=allow` and, if wanted, `STATISTICS_ID`.
 6. Send one enquiry marked as a test and find it in My Day.
@@ -118,7 +118,7 @@ HTTPS is set up once the domain points to the server, so the first few minutes m
 - [ ] Someone is named to erase closed website enquiries after three months, with a monthly reminder. Older CRM enquiries are not covered by this policy and stay, as the school asked; the adviser should say how long they may be kept
 - [ ] The alert email has arrived at both addresses
 - [x] A restore has been tested (website, on the server, 16 December 2026)
-- [ ] The CRM's website entrance is blocked from the internet
+- [x] The CRM's website entrance is blocked from the internet (16 December 2026)
 - [ ] The site has been checked on a real iPhone and Android phone
 - [ ] The school has said, in writing, "go live"
 
