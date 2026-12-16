@@ -48,9 +48,9 @@ Each stage needs its own approval.
 | Set up a sign-in key for the server, so updates do not depend on typed passwords | Together |
 | Write the website's setup, update, backup and restore scripts, and rehearse them: [how they work](server-scripts.md) | Done, except on a real Linux server |
 | Finish security headers (content security policy) and test on an updated Node.js | Claude |
-| Check server memory and disk space | Claude, read only |
+| Check server memory and disk space: 10.6 GB of 12 GB memory and 187 GB of disk free on 16 December 2026, Caddy 2.11.9, CRM answering | Done |
 
-Node.js on the server is shared with the CRM. The website needs 24.22.3 or later, so run the CRM's tests on that version first.
+Node.js on the server is shared with the CRM. It was already 24.22.3 on 16 December 2026, which is what the website needs, so no update is required.
 
 ### B. Private test address
 
