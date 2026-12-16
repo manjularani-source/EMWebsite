@@ -6,6 +6,7 @@ import config from "@payload-config";
 import { getPayload, type GlobalSlug } from "payload";
 import { values } from "../content/about";
 import { documents, faqs, steps } from "../content/admissions";
+import { articles } from "../content/articles";
 import { intelligences, methods, morning } from "../content/curriculum";
 import { programs } from "../content/programs";
 
@@ -167,5 +168,18 @@ for (const [slug, data] of pages) {
   await payload.updateGlobal({ slug, data: { ...data, _status: "published" } as never, context });
   filled++;
 }
-console.log(filled ? `Content ready: ${filled} pages filled in.` : "Content already set up. Nothing was changed.");
+
+// Once only, and remembered, so an article that the school deletes never comes back.
+const BLOG = "setup:first-articles";
+if (!(await payload.kv.has(BLOG))) {
+  const start = Date.now();
+  for (const [i, article] of articles.entries()) {
+    const { totalDocs } = await payload.count({ collection: "articles", where: { slug: { equals: article.slug } } });
+    // A second apart, so they keep this order.
+    if (!totalDocs) await payload.create({ collection: "articles", data: { ...article, date: new Date(start - i * 1000).toISOString(), _status: "published" }, context });
+  }
+  await payload.kv.set(BLOG, { at: new Date().toISOString() });
+  filled++;
+}
+console.log(filled ? `Content ready: ${filled} parts filled in.` : "Content already set up. Nothing was changed.");
 process.exit(0);

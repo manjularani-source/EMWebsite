@@ -72,6 +72,7 @@ Parents do not see these sections until they are filled in, so they can follow a
 
 ## 7. Google and alerts
 
+- [ ] Instagram: the page address, and links to three to six public reels with parents' permission
 - [ ] Google reviews: a link to your reviews is enough for launch. Showing them live needs a Google Cloud account with a payment card
 - [x] Gmail app password: entered on 16 December 2026, and the test alert was sent and received
 - [ ] Optional: Google Analytics ID, starting `G-`

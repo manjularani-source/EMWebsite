@@ -1,5 +1,6 @@
 import type { Field, GlobalConfig } from "payload";
 import { publishableGlobal } from "./access";
+import { isProfile } from "@/lib/instagram";
 import { group, hero, invite, line, lines, list, openQuestion, para, photo, photos, points, section, seo } from "./fields";
 
 const mobile = (v: unknown) => (typeof v === "string" && /^[6-9]\d{9}$/.test(v.replace(/\s/g, ""))) || "Enter the 10-digit mobile number";
@@ -16,6 +17,9 @@ const Contact: GlobalConfig = {
     line("area", "Area, city and PIN code"),
     { name: "map", label: "Google Maps link", type: "text", required: true,
       validate: (v: unknown) => (typeof v === "string" && /^https:\/\/(www\.google\.com\/maps|maps\.app\.goo\.gl\/|maps\.google\.com\/)/.test(v)) || "Paste the link from Google Maps, starting with https://" },
+    { name: "instagram", label: "Instagram page", type: "text",
+      validate: (v: unknown) => !v || (typeof v === "string" && isProfile(v)) || "Paste the address of the school's page, such as https://www.instagram.com/name",
+      admin: { description: "Shown at the bottom of every page and beside the Instagram videos. Leave empty to hide it." } },
     line("opens", "Opening time", { max: 20, help: "For example: 8 AM" }),
     line("daycareCloses", "Daycare closing time", { max: 20, help: "For example: 8 PM" }),
     line("daycareDays", "School and daycare days", { max: 60, help: "For example: Monday to Friday. Mention Saturday daycare on the Daycare page." }),

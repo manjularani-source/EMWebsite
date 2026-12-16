@@ -26,8 +26,8 @@ export default async function Privacy() {
         <p>Your enquiry goes to ExtraMile&apos;s own admissions system, where our admissions team can see it. This website does not keep a copy.</p>
         <p>If your child does not join, we keep your enquiry for three months after it is closed. We then erase your family&apos;s details. Backup copies made earlier can still hold them until those copies are deleted.</p>
         <p>The admissions system runs on a server we rent from a hosting company. The server may be outside India.</p>
-        <h2>WhatsApp and Google Maps</h2>
-        <p>If you tap a WhatsApp or Google Maps link, you leave this website, and those services handle your details under their own policies.</p>
+        <h2>WhatsApp, Google Maps and Instagram</h2>
+        <p>If you tap a WhatsApp or Google Maps link, you leave this website, and those services handle your details under their own policies. The same applies if you open our Instagram page or play an Instagram video here. Nothing is loaded from Instagram until you press play.</p>
         <h2 id="statistics">Visitor statistics</h2>
         {statisticsId() ? (
           <>

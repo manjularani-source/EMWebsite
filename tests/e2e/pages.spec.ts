@@ -2,7 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const PAGES = ["/", "/about", "/curriculum", "/programs", "/programs/playgroup", "/programs/nursery", "/programs/pp1", "/programs/pp2",
-  "/programs/grade-1", "/programs/grade-2", "/daycare", "/campus", "/admissions", "/contact", "/privacy-policy"];
+  "/programs/grade-1", "/programs/grade-2", "/daycare", "/campus", "/admissions", "/contact", "/privacy-policy", "/blog",
+  "/blog/how-to-choose-a-preschool", "/blog/helping-your-child-settle-into-preschool", "/blog/eight-ways-to-be-smart-at-home"];
 const WIDTHS = [360, 768, 1024, 1280];
 
 for (const path of PAGES) {

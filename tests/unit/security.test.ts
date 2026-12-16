@@ -5,7 +5,8 @@ const read = (options: Parameters<typeof securityHeaders>[0]) => Object.fromEntr
 
 test("only this website is allowed while statistics are off", () => {
   const headers = read({ siteUrl: "https://extramilepreschool.in", statistics: "", development: false });
-  expect(headers["Content-Security-Policy"]).not.toMatch(/https?:|\*|unsafe-eval/);
+  // Instagram may only be shown in a frame, for videos. It can never run scripts in our pages.
+  expect(headers["Content-Security-Policy"]!.replace("frame-src 'self' https://www.instagram.com", "")).not.toMatch(/https?:|\*|unsafe-eval/);
   expect(headers["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
   expect(headers["Strict-Transport-Security"]).toBe("max-age=2592000");
 });

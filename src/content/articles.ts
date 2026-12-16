@@ -1,0 +1,51 @@
+/** The first blog articles. Copied into the content system once; after that they are edited in /admin. */
+export const articles = [
+  {
+    slug: "how-to-choose-a-preschool",
+    title: "How to choose a preschool: what to look for on your visit",
+    summary: "A website can tell you a lot, but a visit tells you more. Here is what to watch, what to ask, and how to decide.",
+    sections: [
+      { text: "Choosing a first school is a big decision, and every school looks good in photos. The best way to know whether a place is right for your child is to go there, ideally while children are in class.\n\nYou don't need to be an expert. Look around, listen, and trust what you notice." },
+      { heading: "Watch the adults first", text: "Buildings matter, but the people matter more. Spend a few minutes just watching how teachers and children are together.\n\n- Do teachers bend or sit to speak at a child's level?\n- What happens when a child cries, or two children want the same toy?\n- Do children go to their teachers easily for help?\n- Is the sound in the room busy and happy, rather than silent or stressed?" },
+      { heading: "Look at what children are doing", text: "Young children learn by touching, moving, talking and pretending. In a good classroom you should see them doing things, not only sitting and listening.\n\nLook at the walls too. Work that looks different from child to child usually means children made it themselves." },
+      { heading: "Check safety with your own eyes", text: "Any school should be glad to show you how it keeps children safe.\n\n- How do visitors enter, and who checks them?\n- Who is allowed to collect a child, and how is that confirmed?\n- Are the washrooms clean, and can a small child use them easily?\n- What does the school do if a child is unwell or hurt?" },
+      { heading: "Questions worth asking", text: "- How many children are in a class, and how many adults are with them?\n- How do you help a new child settle in?\n- How do you handle difficult behaviour?\n- How will I hear about my child's day?\n- Which languages do teachers use with the children?\n- What is included in the fee, and what costs extra?\n- If we need daycare, what does a child's afternoon look like?" },
+      { heading: "Think about your own family", text: "The right school also has to work on an ordinary Tuesday. Think about the distance, the timings, and what happens on days when you are held up at work. A short, calm journey is worth a great deal to a small child." },
+      { heading: "Take your child along", text: "If you can, bring your child for part of the visit. Don't worry if they cling to you; that is normal in a new place. Notice how the staff respond to them.\n\nAfterwards, ask yourself one simple question: can I picture my child being happy here?\n\nIf ExtraMile is on your list, we'd be glad to show you around. School visits are from Monday to Saturday. Please book a time first, and bring all your questions." },
+    ],
+    seo: { title: "How to choose a preschool", description: "What to watch, what to ask and how to decide when you visit a preschool. A simple checklist for parents in Hyderabad." },
+  },
+  {
+    slug: "helping-your-child-settle-into-preschool",
+    title: "Helping your child settle into preschool",
+    summary: "Tears at the gate are common, and they don't mean something is wrong. Small, steady steps at home can make the first weeks easier.",
+    sections: [
+      { text: "For many children, preschool is the first time they spend a morning away from family. Some walk in without looking back. Others cry for days. Both are normal.\n\nSettling in isn't a test of your child, or of you. It takes the time it takes, and there is plenty you can do to help." },
+      { heading: "In the weeks before", text: "- Move bedtime and waking time slowly towards the school routine.\n- Practise small separations, such as an hour with a grandparent.\n- Let your child practise opening their snack box, drinking from their bottle and asking for the toilet.\n- Walk or drive past the school and talk about it in a cheerful, ordinary way.\n- Read stories about starting school, or act it out with toys." },
+      { heading: "On the first mornings", text: "Wake up early enough that nobody has to rush. A calm morning at home makes a calmer goodbye at the gate.\n\nKeep the goodbye short and warm. A hug, a smile and the same few words each day work well: \"I'm going to work now. I'll come back after your goodbye song.\"\n\nIt is tempting to slip away while your child is busy. Try not to. A child who finds you suddenly gone may hold on harder the next day. Say goodbye, then go." },
+      { heading: "If there are tears", text: "Tell your child the feeling is all right: \"You're sad that I'm going. I understand. Your teacher will look after you, and I'll be back.\"\n\nThen trust the teacher to take over. Many children calm down soon after a parent leaves. If you are worried, ask the school how the rest of the morning went." },
+      { heading: "After school", text: "Your child may be tired, hungry or unusually clingy. A snack, a cuddle and some quiet time often help more than questions.\n\nWhen you do ask, try something small. \"What made you laugh today?\" usually gets a better answer than \"How was school?\"" },
+      { heading: "Work with the teacher", text: "Tell the teacher what comforts your child, what they call their favourite toy, how they ask for the toilet and what they like to eat. Let the school know about changes at home as well, such as a new baby or a parent travelling.\n\nIf your child is still very upset after several weeks, or stops eating, sleeping or playing as usual, talk to the teacher and to your child's doctor." },
+      { heading: "Be patient with steps backwards", text: "A child who settled well may cry again after a holiday, a weekend or an illness. It usually passes faster the second time. Go back to the same short, warm goodbye.\n\nIf you'd like to talk about how your child might settle at ExtraMile, call us or book a visit. We're happy to plan the first days with you." },
+    ],
+    seo: { title: "Helping your child settle into preschool", description: "Practical ways to make the first weeks of preschool easier: what to do before, at the gate and after school." },
+  },
+  {
+    slug: "eight-ways-to-be-smart-at-home",
+    title: "Eight ways to be smart: simple activities to try at home",
+    summary: "One child loves stories, another can't stop moving. Here are eight easy ideas, using things you already have at home.",
+    sections: [
+      { text: "In 1983 the psychologist Dr. Howard Gardner suggested that people are smart in many different ways, not just one. His idea, called Multiple Intelligences, is the inspiration for how we plan activities at ExtraMile.\n\nIt isn't a test, and there is no need to decide which \"type\" your child is. Children use all of these together, and their interests keep changing. Think of the list as a reminder to offer many kinds of play.\n\nStay close while your child plays, and keep small objects away from children who still put things in their mouths." },
+      { heading: "Word smart: tell a story together", text: "Start a story with one sentence and let your child add the next. Use Telugu, Hindi, English or a mix. Any language you speak with feeling is a good one." },
+      { heading: "Number smart: sort the kitchen", text: "Ask your child to sort spoons by size or match the lids to the boxes. Count the steps as you climb them, or the rotis as they come off the pan." },
+      { heading: "Music smart: make a kitchen band", text: "Turn over a few steel bowls and tap out a rhythm. Can your child copy it? Then let them lead while you copy." },
+      { heading: "Body smart: build an indoor path", text: "Use cushions to step on, a line on the floor to walk along and a chair to crawl under. Change it every few turns." },
+      { heading: "Art smart: draw without a plan", text: "Give paper and crayons, and no instructions. Instead of \"What is it?\", try \"Tell me about your picture.\"" },
+      { heading: "Nature smart: adopt a plant", text: "Let your child water one plant and look for changes every few days. On a walk, collect fallen leaves and compare their shapes." },
+      { heading: "People smart: share a job", text: "Lay the table together, or make something small for a neighbour or grandparent. Talk about how it made them feel." },
+      { heading: "Self smart: name the feeling", text: "At bedtime, each of you can share one happy moment and one hard moment from the day. Hearing you name your feelings helps your child name theirs." },
+      { heading: "Keep it light", text: "Ten minutes is plenty. Follow your child's interest, stop while it is still fun, and repeat the favourites as often as they ask.\n\nYou can see how we bring these eight ideas into the school day on our Curriculum page, or come and watch on a school visit." },
+    ],
+    seo: { title: "Eight ways to be smart: activities at home", description: "Eight easy activities for preschool children, one for each of the Multiple Intelligences, using things you already have at home." },
+  },
+];

@@ -43,6 +43,21 @@ export function schoolData(contact: Contact) {
   };
 }
 
+type Article = { title: string; slug: string; summary: string; date?: string | null; updatedAt: string };
+
+export const articleData = (a: Article) => ({
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: a.title,
+  description: a.summary,
+  ...(a.date ? { datePublished: a.date } : {}),
+  dateModified: a.updatedAt,
+  image: `${site.url}/share-card.png`,
+  mainEntityOfPage: `${site.url}/blog/${a.slug}`,
+  author: { "@type": "Organization", name: site.name, url: site.url },
+  publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: `${site.url}/icon.png` } },
+});
+
 export const trailData = (steps: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",

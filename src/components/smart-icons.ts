@@ -19,3 +19,6 @@ export const ART_ICONS = {
   book: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1M12 6v14",
 } as const;
 export type ArtIcon = keyof typeof ART_ICONS;
+
+/** Drawings for articles without a photo. */
+export const ARTICLE_ART: ArtIcon[][] = [["book", "word"], ["home", "self"], ["people", "nature"]];

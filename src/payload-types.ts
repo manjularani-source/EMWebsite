@@ -74,6 +74,7 @@ export interface Config {
     gallery: Gallery;
     events: Event;
     articles: Article;
+    videos: Video;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -89,6 +90,7 @@ export interface Config {
     gallery: GallerySelect<false> | GallerySelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -354,7 +356,7 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Not on the website yet: its page still needs a design. You can prepare entries now.
+ * The blog. The newest date comes first.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
@@ -366,6 +368,10 @@ export interface Article {
    * The last part of the page's address. Changing it breaks old links.
    */
   slug: string;
+  /**
+   * Shown on the article.
+   */
+  date?: string | null;
   summary: string;
   /**
    * Main photo. Only published photos appear on the website.
@@ -374,6 +380,9 @@ export interface Article {
   sections?:
     | {
         heading?: string | null;
+        /**
+         * Leave an empty line between paragraphs. Start each line with a hyphen and a space to make a list.
+         */
         text: string;
         id?: string | null;
       }[]
@@ -388,6 +397,35 @@ export interface Article {
      */
     description: string;
   };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Shown on the homepage, up to six. The section appears once one is published. A video plays from Instagram only after a visitor presses play.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  /**
+   * For example: Splash day. Never include a child's name.
+   */
+  title: string;
+  /**
+   * The post must be public on Instagram.
+   */
+  link: string;
+  /**
+   * A picture shown before the video plays. Only published photos appear on the website.
+   */
+  cover?: (number | null) | Media;
+  permissionOnFile?: boolean | null;
+  /**
+   * Lower numbers come first.
+   */
+  order: number;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -471,6 +509,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'articles';
         value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'videos';
+        value: number | Video;
       } | null)
     | ({
         relationTo: 'users';
@@ -679,6 +721,7 @@ export interface EventsSelect<T extends boolean = true> {
 export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  date?: T;
   summary?: T;
   photo?: T;
   sections?:
@@ -694,6 +737,20 @@ export interface ArticlesSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  title?: T;
+  link?: T;
+  cover?: T;
+  permissionOnFile?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1323,6 +1380,10 @@ export interface Contact {
   area: string;
   map: string;
   /**
+   * Shown at the bottom of every page and beside the Instagram videos. Leave empty to hide it.
+   */
+  instagram?: string | null;
+  /**
    * For example: 8 AM
    */
   opens: string;
@@ -1895,6 +1956,7 @@ export interface ContactSelect<T extends boolean = true> {
   street?: T;
   area?: T;
   map?: T;
+  instagram?: T;
   opens?: T;
   daycareCloses?: T;
   daycareDays?: T;

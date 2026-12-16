@@ -35,7 +35,19 @@ If you see **Document locked**, a colleague is editing that page. Wait for them,
 
 Daycare hours are also mentioned in the text of the Homepage, Programs overview, Daycare and Admissions pages. If they change, update each one as well as Contact details.
 
-**Gallery, Events and Articles** can be prepared now, but their pages are not designed yet, so nothing in them shows on the website. The privacy policy is changed by the developer because it needs legal review.
+**Gallery and Events** can be prepared now, but their pages are not designed yet, so nothing in them shows on the website. The privacy policy is changed by the developer because it needs legal review.
+
+## Blog articles
+
+Open **Articles**, then **Create New**. Give it a title, a web address such as `first-day-tips`, a summary and one or more sections. In a section, leave an empty line between paragraphs, and start lines with a hyphen and a space to make a list. **Publish changes** adds it to the Blog page. The newest date comes first. Don't change the web address after publishing: old links would stop working.
+
+## Instagram
+
+1. Under **Contact details**, paste the school's Instagram page address. A link then shows at the bottom of every page.
+2. Open **Instagram videos**, then **Create New**. In Instagram, choose **Share**, **Copy link** on a public reel, and paste it. Add a title and, if you like, a cover photo.
+3. Tick the permission box only if no child can be recognised, or their parents agreed in writing to this video being on the website. Permission for Instagram alone is not enough.
+
+Up to six videos show on the homepage, lowest order number first. New reels are not added by themselves. If a video is deleted on Instagram, delete it here too.
 
 ## Photos of children
 

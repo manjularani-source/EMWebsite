@@ -3,6 +3,7 @@ import config from "@payload-config";
 import { draftMode, headers } from "next/headers";
 import { getPayload, type GlobalSlug } from "payload";
 import { cache } from "react";
+import { playerAddress } from "@/lib/instagram";
 import { pageDetails } from "@/lib/seo";
 import type { Config } from "@/payload-types";
 
@@ -46,6 +47,29 @@ export async function publishedClassSlugs() {
 export const getTestimonials = cache(async () => {
   const { payload, rules } = await reader();
   return (await payload.find({ collection: "testimonials", sort: "order", pagination: false, ...rules })).docs;
+});
+
+export const getArticles = cache(async () => {
+  const { payload, rules } = await reader();
+  return (await payload.find({ collection: "articles", sort: ["-date", "title"], pagination: false, ...rules })).docs;
+});
+
+/** For the build, like publishedClassSlugs. */
+export async function publishedArticleSlugs() {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({ collection: "articles", overrideAccess: false, pagination: false, select: { slug: true } });
+  return docs.map(({ slug }) => ({ slug }));
+}
+
+/** Only what the browser needs to show and play each video. */
+export const getVideos = cache(async () => {
+  const { payload, rules } = await reader();
+  const { docs } = await payload.find({ collection: "videos", sort: "order", limit: 6, ...rules });
+  return docs.flatMap((v) => {
+    const player = playerAddress(v.link);
+    const cover = v.cover && typeof v.cover !== "number" && v.cover.url ? { url: v.cover.sizes?.w480?.url ?? v.cover.url, alt: v.cover.alt } : null;
+    return player ? [{ id: v.id, title: v.title, player, cover }] : [];
+  });
 });
 
 export const getAnnouncement = cache(async () => {

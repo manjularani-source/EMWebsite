@@ -1,18 +1,19 @@
 import Link from "next/link";
+import { InstagramVideos } from "@/components/InstagramVideos";
 import { SmartTabs } from "@/components/SmartTabs";
 import { Button, Picture, SearchData, Shots, Ticks, photosIn } from "@/components/ui";
 import { ART_ICONS, type ArtIcon } from "@/components/smart-icons";
 import { ages } from "@/content/crm-classes";
 import { site } from "@/content/site";
 import { schoolData } from "@/lib/seo";
-import { getClasses, getContact, getPage, getTestimonials, pageMetadata } from "@/server/content";
+import { getClasses, getContact, getPage, getTestimonials, getVideos, pageMetadata } from "@/server/content";
 
 export const generateMetadata = () => pageMetadata("home");
 
 const SPACES: [ArtIcon, string][] = [["art", "Learning corners"], ["nature", "Outdoor play"], ["book", "Library"]];
 
 export default async function Home() {
-  const [page, curriculum, contact, classes, voices] = await Promise.all([getPage("home"), getPage("curriculum"), getContact(), getClasses(), getTestimonials()]);
+  const [page, curriculum, contact, classes, voices, videos] = await Promise.all([getPage("home"), getPage("curriculum"), getContact(), getClasses(), getTestimonials(), getVideos()]);
   const { hero } = page;
   const photos = photosIn(page.spaces.photos);
   return (
@@ -80,6 +81,16 @@ export default async function Home() {
           <p className="more"><Button href="/campus" kind="ghost">See the campus</Button></p>
         </div>
       </section>
+
+      {!!videos.length && (
+        <section>
+          <div className="wrap">
+            <h2>See us on Instagram</h2>
+            <InstagramVideos videos={videos} />
+            {contact.instagram && <p className="more"><Button href={contact.instagram} kind="ghost">Follow us on Instagram</Button></p>}
+          </div>
+        </section>
+      )}
 
       <section>
         <div className="wrap">

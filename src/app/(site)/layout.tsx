@@ -56,6 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <li><Link href="/contact">Address and directions</Link></li>
                 <li><a href={contact.tel}>{contact.phone}</a></li>
                 <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+                {contact.instagram && <li><a href={contact.instagram} target="_blank" rel="noopener">Instagram</a></li>}
                 <li><Link href="/privacy-policy">Privacy policy</Link></li>
                 {statistics && <li><ChangeChoice /></li>}
               </ul>

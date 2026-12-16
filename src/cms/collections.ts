@@ -2,6 +2,7 @@ import path from "node:path";
 import type { CollectionConfig, Field } from "payload";
 import { CRM_CLASSES } from "@/content/crm-classes";
 import { publishable } from "./access";
+import { playerAddress } from "@/lib/instagram";
 import { line, lines, list, para, photo, seo } from "./fields";
 
 const slug: Field = {
@@ -122,9 +123,28 @@ const Events: CollectionConfig = {
 const Articles: CollectionConfig = {
   slug: "articles",
   labels: { singular: "Article", plural: "Articles" },
-  admin: { useAsTitle: "title", defaultColumns: ["title", "_status"], group: "Content", description: NOT_SHOWN },
-  fields: [line("title", "Title"), slug, para("summary", "Summary", { max: 300 }), photo("photo", "Main photo"),
-    list("sections", "Sections", [line("heading", "Heading", { required: false }), para("text", "Text", { max: 6000 })], { minRows: 1 }), seo],
+  defaultSort: "-date",
+  admin: { useAsTitle: "title", defaultColumns: ["title", "date", "_status"], group: "Content", preview: (doc) => preview(`/blog/${doc?.slug ?? ""}`), description: "The blog. The newest date comes first." },
+  fields: [line("title", "Title"), slug, { name: "date", type: "date", defaultValue: () => new Date().toISOString(), admin: { position: "sidebar", description: "Shown on the article." } },
+    para("summary", "Summary", { max: 300 }), photo("photo", "Main photo"),
+    list("sections", "Sections", [line("heading", "Heading", { required: false }), para("text", "Text", { max: 6000, help: "Leave an empty line between paragraphs. Start each line with a hyphen and a space to make a list." })], { minRows: 1 }), seo],
 };
 
-export const collections = [Media, Classes, Testimonials, Announcements, Gallery, Events, Articles].map(publishable);
+const Videos: CollectionConfig = {
+  slug: "videos",
+  labels: { singular: "Instagram video", plural: "Instagram videos" },
+  defaultSort: "order",
+  admin: { useAsTitle: "title", defaultColumns: ["title", "order", "_status"], group: "Content", preview: () => preview("/"),
+    description: "Shown on the homepage, up to six. The section appears once one is published. A video plays from Instagram only after a visitor presses play." },
+  fields: [
+    line("title", "Title", { max: 80, help: "For example: Splash day. Never include a child's name." }),
+    { name: "link", label: "Instagram link", type: "text", required: true,
+      validate: (v: unknown) => (typeof v === "string" && playerAddress(v) !== null) || "In Instagram, open the reel or post, choose Share, then Copy link, and paste it here",
+      admin: { description: "The post must be public on Instagram." } },
+    photo("cover", "A picture shown before the video plays", "Cover photo"),
+    { name: "permissionOnFile", label: "No child can be recognised, or their parents agreed in writing to this video being on the website", type: "checkbox", defaultValue: false },
+    order,
+  ],
+};
+
+export const collections = [Media, Classes, Testimonials, Announcements, Gallery, Events, Articles, Videos].map(publishable);

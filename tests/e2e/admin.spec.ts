@@ -284,3 +284,28 @@ test("five wrong passwords lock an account", async ({ playwright, baseURL }) => 
   expect((await guesser.post(`${API}/users/login`, { data: { email: people.contributor, password: PASSWORD } })).status()).not.toBe(200);
   await guesser.dispose();
 });
+
+test("an Instagram video shows on the homepage with permission, and loads only when played", async ({ page: visitor }) => {
+  const entry = { title: "Test video", link: "https://www.instagram.com/reel/Ctest12345/?igsh=x", order: 10, _status: "published" };
+  expect((await as.editor.post(`${API}/videos`, { data: entry })).status(), "no permission ticked").toBe(400);
+  expect((await as.editor.post(`${API}/videos`, { data: { ...entry, permissionOnFile: true, link: "https://example.com/reel/Ctest12345/" } })).status()).toBe(400);
+  expect(await page("/")).not.toContain("See us on Instagram");
+  const made = await as.editor.post(`${API}/videos`, { data: { ...entry, permissionOnFile: true } });
+  expect(made.status()).toBe(201);
+
+  const outside: string[] = [];
+  const problems: string[] = [];
+  visitor.on("console", (m) => /Content.Security.Policy/i.test(m.text()) && problems.push(m.text()));
+  await visitor.route(/instagram\.com/, (r) => { outside.push(r.request().url()); return r.fulfill({ contentType: "text/html", body: "<p>Player</p>" }); });
+  await visitor.goto("/");
+  const play = visitor.getByRole("button", { name: "Play on Instagram: Test video" });
+  await play.scrollIntoViewIfNeeded();
+  await visitor.waitForTimeout(500);
+  expect(outside).toEqual([]);
+  await play.click();
+  await expect(visitor.frameLocator("iframe").getByText("Player")).toBeVisible();
+  expect(outside).toEqual(["https://www.instagram.com/reel/Ctest12345/embed/"]);
+  expect(problems).toEqual([]);
+  expect((await as.editor.delete(`${API}/videos/${(await made.json()).doc.id}`)).status()).toBe(200);
+  expect(await page("/")).not.toContain("See us on Instagram");
+});

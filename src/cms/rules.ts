@@ -9,6 +9,9 @@ export const publishProblem = (collection: string, entry: Record<string, unknown
   if (collection === "testimonials" && entry.permissionOnFile !== true) {
     return { path: "permissionOnFile", message: "This testimonial cannot be published until the parent has agreed." };
   }
+  if (collection === "videos" && entry.permissionOnFile !== true) {
+    return { path: "permissionOnFile", message: "This video cannot be published until this is confirmed." };
+  }
   return null;
 };
 

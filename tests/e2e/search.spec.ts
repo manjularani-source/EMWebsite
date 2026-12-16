@@ -6,7 +6,7 @@ test("the list for search engines has every page, and each one opens with its ow
   test.slow();
   const xml = await (await request.get("/sitemap.xml")).text();
   const listed = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]!);
-  expect(listed.length).toBe(15);
+  expect(listed.length).toBe(19);
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   for (const address of listed) {
@@ -21,7 +21,7 @@ test("the list for search engines has every page, and each one opens with its ow
     descriptions.add((await page.locator("meta[name=description]").getAttribute("content"))!);
     for (const text of await page.locator("script[type='application/ld+json']").allTextContents()) expect(JSON.parse(text)["@context"]).toBe("https://schema.org");
   }
-  expect([titles.size, descriptions.size]).toEqual([15, 15]);
+  expect([titles.size, descriptions.size]).toEqual([19, 19]);
   const card = await request.get("/share-card.png");
   expect([card.status(), card.headers()["content-type"]]).toEqual([200, "image/png"]);
 });

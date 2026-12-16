@@ -13,5 +13,6 @@ export const menu = [
   { label: "Daycare", href: "/daycare" },
   { label: "Campus", href: "/campus" },
   { label: "Admissions", href: "/admissions" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
