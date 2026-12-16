@@ -55,7 +55,7 @@ function Invoke-Root([string[]]$files, $command, $log) {
     if ($log) { Set-Content $log (Get-Date) }
     while ($true) {
       # The server closes the connection if the password takes about two minutes, so start only when it is ready.
-      Read-Host "Have the root password ready, then press Enter" | Out-Null
+      Read-Host "Do NOT type the password here. Press Enter first; the next line asks for it" -AsSecureString | Out-Null
       $packed |
         & ssh -p $Port -o ServerAliveInterval=30 "root@$Server" "d=`$(mktemp -d) && tr -d '\r\n' | base64 -d | tar -xzf - -C `$d && bash `$d/$command 2>&1; code=`$?; rm -rf `$d; exit `$code" |
         ForEach-Object { Write-Host $_; if ($log) { Add-Content $log $_ } }
