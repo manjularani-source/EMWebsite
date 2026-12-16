@@ -4,10 +4,10 @@
 
 ## 1. Accounts and domain (needed first)
 
-- [ ] I can sign in to Namecheap
 - [ ] I can sign in to Hostinger
 - [ ] I have the CRM server's `root` password
-- [ ] Domain expiry date: ________ Auto-renew on: yes / no
+- [ ] I can see `extramilepreschool.in` under Domains in Hostinger (official record: valid until 8 April 2027)
+- [ ] Auto-renew is on
 - [ ] Does anyone use email ending `@extramilepreschool.in`? yes / no
 
 ## 2. Photos: 23 places

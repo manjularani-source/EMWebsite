@@ -1,6 +1,6 @@
 # Phase 6: launch plan for extramilepreschool.in
 
-**Status, 16 December 2026: the school chose the CRM's server for the website. Nothing has been changed on Namecheap, Hostinger or the server.**
+**Status, 16 December 2026: the school chose the CRM's server for the website. Nothing has been changed on Hostinger or the server.**
 
 What the school needs to provide: [checklist](your-checklist.md).
 
@@ -8,8 +8,8 @@ What the school needs to provide: [checklist](your-checklist.md).
 
 | | Where | After launch |
 |---|---|---|
-| Domain registration | Namecheap | **No change.** Keep auto-renew on |
-| Domain settings (DNS) and email records | Hostinger. Namecheap points to Hostinger's nameservers | Stay at Hostinger. Two website records change |
+| Domain registration | **Hostinger**, not Namecheap: the official .in record of 16 December 2026 shows it registered there on 8 April 2026, to the organisation ExtraMile Preschool, until **8 April 2027** | Renew before then. The school still has to confirm it can open this Hostinger account |
+| Domain settings (DNS) and email records | Hostinger | Stay at Hostinger. Two website records change |
 | Current website | Hostinger, WordPress | Kept, unused, as the way back |
 | CRM | Own server, 185.176.254.85 | No change for staff |
 | **New website** | Not online yet | **On the CRM's server**, as a separate program with its own user, files and database |
@@ -31,7 +31,7 @@ What the school needs to provide: [checklist](your-checklist.md).
 | `CNAME` for `www` | extramilepreschool.in | Leave |
 | `MX` (mx1, mx2.hostinger.com) and `TXT` (SPF) | Email | **Do not touch** |
 
-Do not change the nameservers at Namecheap: that would drop the email records as well.
+Do not change the nameservers: that would drop the email records as well.
 
 ## Stages
 
@@ -41,8 +41,8 @@ Each stage needs its own approval.
 
 | Step | Who |
 |---|---|
-| Confirm logins for Namecheap, Hostinger and the server's `root` user | School |
-| Check the domain's expiry date and auto-renew at Namecheap | School |
+| Confirm logins for Hostinger and the server's `root` user | School |
+| Find `extramilepreschool.in` under Domains in Hostinger and turn on auto-renew | School |
 | Check whether anyone uses email ending `@extramilepreschool.in` | School |
 | Note every current DNS record, with a screenshot | Together |
 | Set up a sign-in key for the server, so updates do not depend on typed passwords | Together |
@@ -117,3 +117,7 @@ HTTPS is set up once the domain points to the server, so the first few minutes m
 - [ ] The CRM's website entrance is blocked from the internet
 - [ ] The site has been checked on a real iPhone and Android phone
 - [ ] The school has said, in writing, "go live"
+
+## If the domain cannot be recovered
+
+`extramilepreschool.com` was unregistered on 16 December 2026 and is the first choice. `extramilepreschool.co.in` and `extramileschool.in` were also free. A different name changes `src/content/site.ts`, the tests, this plan and the Google listing.
