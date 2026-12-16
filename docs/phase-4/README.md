@@ -1,6 +1,6 @@
 # Phase 4: connecting the website to the CRM
 
-**Status: approved and applied to the CRM folder on this PC, 16 December 2026. The live CRM has not been updated.** It was first built and tested on a separate copy with made-up data.
+**Status: live since 16 December 2026, 11:22. The website entrance is switched off until launch.** It was first built and tested on a separate copy with made-up data.
 
 The CRM folder is now under Git, on this PC only:
 
@@ -63,14 +63,18 @@ It was reproduced on the unchanged copy. If test enquiries are deleted while rea
 - **Repeat enquiries** appear on the existing enquiry's timeline. They do not move it back to the top of My Day.
 - **My Day lists the 50 oldest New enquiries.** If more than 50 are waiting, the newest do not show there until older ones are handled. They still show under Enquiries. This is how the CRM works today.
 
-## Before updating the live CRM
+## The live update, 16 December 2026
 
-Needs separate approval.
+- Before: all 219 program files on the server matched this PC's version from before the change. Settings were not compared.
+- Backup first: `/var/lib/extramile/backups/crm-20261216-112218.db`.
+- No database changes were needed. The running version is tag `live-2026-12-16` in the CRM folder.
+- Checked from outside: the CRM answers, its pages load, sign-in is still required, and the website entrance is off.
+- A first attempt uploaded the files but did not install anything. The likely cause is the deploy script's second password prompt. An SSH key would avoid repeated passwords.
 
-1. Done, 16 December 2026: all 219 program files on the server match this PC as it was before this change. Settings files, old spreadsheets, the database and the built program were not compared.
-2. Check that a few of the old enquiries show in the live CRM. The update deletes any copy of the `imports/` spreadsheets from the server's program folder. The live database is elsewhere and is not affected, and the originals stay on this PC. Older server copies of the package or backups have not been checked.
-3. Back up the live CRM, then deploy.
-4. Add the blocking line to the live Caddy file by hand, because the setup script does not edit an existing one.
-5. At launch, create the key and add it to both servers' settings.
+## Still to do at launch
+
+1. Add the blocking line to the live Caddy file **before** the key is added.
+2. Create the key and add it to both servers' settings.
+3. Send one test enquiry from the live website and find it in My Day.
 
 **To undo:** remove the key and restart. The entrance switches off and the rest of the CRM carries on.
