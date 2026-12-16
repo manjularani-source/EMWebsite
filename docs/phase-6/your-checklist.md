@@ -5,7 +5,7 @@
 ## 1. Accounts and domain (needed first)
 
 - [x] I can sign in to Hostinger
-- [ ] I have the CRM server's `root` password
+- [x] I have the CRM server's `root` password
 - [x] I can see `extramilepreschool.in` under Domains in Hostinger (official record: valid until 8 April 2027)
 - [x] Auto-renew is on
 - [ ] Does anyone use email ending `@extramilepreschool.in`? yes / no

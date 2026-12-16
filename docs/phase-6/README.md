@@ -41,7 +41,7 @@ Each stage needs its own approval.
 
 | Step | Who |
 |---|---|
-| Confirm the server's `root` login. Hostinger is confirmed | School |
+| Server `root` and Hostinger logins confirmed | Done |
 | Domain found in Hostinger, auto-renew on | Done |
 | Check whether anyone uses email ending `@extramilepreschool.in` | School |
 | Note every current DNS record, with a screenshot | Together |
