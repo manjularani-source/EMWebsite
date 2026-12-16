@@ -36,7 +36,7 @@ export const documents = [
 export const faqs = [
   {
     "question": "What ages do you take?",
-    "answer": "Children from 2 to 8 years, from Playgroup to Grade 2."
+    "answer": "Our classes are for children from 2 to 8 years, from Playgroup to Grade 2. Daycare takes children from 18 months."
   },
   {
     "question": "What are the fees?",
@@ -44,7 +44,7 @@ export const faqs = [
   },
   {
     "question": "Is there daycare after school?",
-    "answer": "Yes, till 8 PM, Monday to Friday."
+    "answer": "Yes, till 8 PM, Monday to Friday. Saturday daycare is available on request. Children from other schools are welcome too."
   },
   {
     "question": "Will my child be tested?",
@@ -52,6 +52,6 @@ export const faqs = [
   },
   {
     "question": "Where are you?",
-    "answer": "HIG 98/E/1, Huda Layout, opposite Aparna Sarovar, Nallagandla, Hyderabad 500019. We open at 8 AM."
+    "answer": "HIG 98/E/1, Huda Layout, opposite Aparna Sarovar, Nallagandla, Hyderabad 500019. We open at 8 AM, Monday to Friday."
   }
 ];

@@ -175,7 +175,7 @@ export function EnquiryForm({ classes, tel, phone }: { classes: ClassChoice[]; t
           ))}
           <p className="note" role="status">{ageNote(values, classes)}</p>
           {field("academicYear", "Academic year", (p) => <select {...p} required>{years.map((y) => <option key={y}>{y}</option>)}</select>)}
-          {field("visitDate", optional("Preferred visit date"), (p) => <input {...p} type="date" min={today ? addDays(today, 1) : undefined} />, "Monday to Saturday. We'll call to confirm a time")}
+          {field("visitDate", optional("Preferred visit date"), (p) => <input {...p} type="date" min={today ? addDays(today, 1) : undefined} />, "Monday to Friday. We'll call to confirm a time")}
           {field("message", optional("Anything you'd like us to know?"), (p) => <textarea {...p} rows={3} maxLength={500} />)}
           <div className="field">
             <div className="check">

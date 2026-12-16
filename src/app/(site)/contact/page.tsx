@@ -23,7 +23,7 @@ export default async function Contact() {
             ["Address", <>{contact.street} {contact.area}<br /><a target="_blank" rel="noopener" href={contact.map}>Get directions on Google Maps</a></>],
             ...numbers,
             ["Email", <a key="email" href={`mailto:${contact.email}`}>{contact.email}</a>],
-            ["Opening time", `From ${contact.opens}`],
+            ["Opening time", `From ${contact.opens}, ${contact.daycareDays}`],
             ["Daycare", `Till ${contact.daycareCloses}, ${contact.daycareDays}`],
           ]} />
         </div>

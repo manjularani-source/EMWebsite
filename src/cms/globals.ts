@@ -18,7 +18,7 @@ const Contact: GlobalConfig = {
       validate: (v: unknown) => (typeof v === "string" && /^https:\/\/(www\.google\.com\/maps|maps\.app\.goo\.gl\/|maps\.google\.com\/)/.test(v)) || "Paste the link from Google Maps, starting with https://" },
     line("opens", "Opening time", { max: 20, help: "For example: 8 AM" }),
     line("daycareCloses", "Daycare closing time", { max: 20, help: "For example: 8 PM" }),
-    line("daycareDays", "Daycare days", { max: 60, help: "For example: Monday to Friday" }),
+    line("daycareDays", "School and daycare days", { max: 60, help: "For example: Monday to Friday. Mention Saturday daycare on the Daycare page." }),
   ],
 };
 

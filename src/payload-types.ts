@@ -1331,7 +1331,7 @@ export interface Contact {
    */
   daycareCloses: string;
   /**
-   * For example: Monday to Friday
+   * For example: Monday to Friday. Mention Saturday daycare on the Daycare page.
    */
   daycareDays: string;
   _status?: ('draft' | 'published') | null;

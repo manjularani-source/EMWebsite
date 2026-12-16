@@ -8,7 +8,7 @@
 - [x] I have the CRM server's `root` password
 - [x] I can see `extramilepreschool.in` under Domains in Hostinger (official record: valid until 8 April 2027)
 - [x] Auto-renew is on
-- [ ] Does anyone use email ending `@extramilepreschool.in`? yes / no
+- [x] Email ending `@extramilepreschool.in`: not used. The website uses extramile.contact@gmail.com
 
 ## 2. Photos: 23 places
 
@@ -63,11 +63,16 @@ A photo can be used in more than one place, so about 18 good ones are enough. Ch
 
 ## 4. Short answers
 
-1. Daycare meals and snacks: provided, or sent from home?
-2. Youngest age accepted in daycare?
-3. How do parents hear about their child's day in daycare?
-4. Can children from other schools join daycare?
-5. Which days is the school open, apart from daycare?
+Answered on 16 December 2026 and added to the website:
+
+1. Meals and snacks: sent from home.
+2. Youngest age in daycare: 18 months.
+3. Updates: WhatsApp group, and updates from the CRM.
+4. Children from other schools: yes, after their school.
+5. School and daycare days: Monday to Friday. Saturday daycare on request.
+
+Still needed:
+
 6. Founder: is this right? "A BITS Pilani alumna, Manjula Rani moved from a career in IT to early childhood education. Five years of managing a preschool franchise led to founding ExtraMile in 2013."
 
 ## 5. Class details: 4 for each of the 6 classes

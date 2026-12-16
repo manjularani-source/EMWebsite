@@ -43,7 +43,7 @@ Each stage needs its own approval.
 |---|---|
 | Server `root` and Hostinger logins confirmed | Done |
 | Domain found in Hostinger, auto-renew on | Done |
-| Check whether anyone uses email ending `@extramilepreschool.in` | School |
+| Nobody uses email ending `@extramilepreschool.in`. Keep its records anyway: they do no harm | Done |
 | Note every current DNS record, with a screenshot | Together |
 | Set up a sign-in key for the server, so updates do not depend on typed passwords | Together |
 | Write the website's setup, update, backup and restore scripts, and rehearse them | Claude |
@@ -65,7 +65,7 @@ Node.js on the server is shared with the CRM. The website needs 24.22.3 or later
 
 On the test site, in `/admin`, so it is entered once and carried into launch.
 
-- Photos with permission, logo, class details and the remaining facts. `npm run check:release` lists 60 items.
+- Photos with permission, logo, class details and the remaining facts. `npm run check:release` lists what is left: 56 items on 16 December 2026.
 - Privacy policy reviewed by an adviser.
 - Review on an iPhone, an Android phone and a computer.
 

@@ -77,7 +77,7 @@ export function validate(v: Enquiry, today: string, fields: Field[] = [...STEP_O
     visitDate: () => {
       if (!v.visitDate) return false;
       if (!isRealDate(v.visitDate) || v.visitDate <= today) return "Please choose a date from tomorrow onwards";
-      return new Date(`${v.visitDate}T00:00:00Z`).getUTCDay() === 0 && "We're closed on Sundays. Please choose another day";
+      return [0, 6].includes(new Date(`${v.visitDate}T00:00:00Z`).getUTCDay()) && "Visits are from Monday to Friday. Please choose another day";
     },
     message: () => t("message").length > 500 && "Please use 500 characters or fewer",
     consent: () => !v.consent && "Please tick the box so we can contact you",

@@ -28,11 +28,11 @@ describe("enquiry rules", () => {
     for (const dateOfBirth of ["2023-02-31", "2026-12-17", "2001-01-01"]) expect(check({ dateOfBirth }).dateOfBirth).toBeTruthy();
     expect(check({ dateOfBirth: TODAY }).dateOfBirth).toBeUndefined();
   });
-  it("takes visits from tomorrow, but not on Sundays", () => {
+  it("takes visits from tomorrow, but only on school days", () => {
     expect(check({ visitDate: TODAY }).visitDate).toContain("tomorrow");
     expect(check({ visitDate: "2026-12-17" }).visitDate).toBeUndefined();
-    expect(check({ visitDate: "2026-12-19" }).visitDate).toBeUndefined();
-    expect(check({ visitDate: "2026-12-20" }).visitDate).toContain("Sundays");
+    expect(check({ visitDate: "2026-12-21" }).visitDate).toBeUndefined();
+    for (const weekend of ["2026-12-19", "2026-12-20"]) expect(check({ visitDate: weekend }).visitDate).toContain("Monday to Friday");
   });
   it("refuses a class the CRM does not know", () => expect(check({ program: "TODDLER" }).program).toBeTruthy());
   it("refuses a bad email and an over-long message", () => {

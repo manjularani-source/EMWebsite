@@ -18,7 +18,7 @@
 
 1. **Hidden unless told otherwise.** Only `SEARCH_ENGINES=allow`, set at launch, lets search engines in.
 2. **No rating in the school details.** Google does not allow schools to mark up reviews about themselves.
-3. **No opening hours in the school details yet.** We know the opening time and the daycare days, but not the school's own days. Hours belong on the Google Business Profile as well.
+3. **No opening hours in the school details yet.** The school is open Monday to Friday from 8 AM, with daycare till 8 PM, but class closing times are not confirmed. Set the hours on the Google Business Profile.
 4. **No separate Nallagandla page yet.** The homepage already covers "preschool in Nallagandla". A second page saying the same could compete with it. It is worth building once there are real local facts, such as nearby communities, travel and parking.
 5. **Meta Pixel is not included.** It can collect what people type into forms, and this form holds children's details. It needs a privacy review first. Tag Manager could add it, so access to Tag Manager must be limited.
 
