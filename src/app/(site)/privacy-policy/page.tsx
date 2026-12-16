@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { ToConfirm } from "@/components/ui";
+import { pageDetails } from "@/lib/seo";
+import { statisticsId } from "@/lib/statistics";
 import { getContact } from "@/server/content";
 
-export const metadata: Metadata = { title: "Privacy policy", description: "How ExtraMile Preschool handles the details you share through this website." };
+export const metadata: Metadata = { ...pageDetails("/privacy-policy", "Privacy policy", "How ExtraMile Preschool handles the details you share through this website."), title: "Privacy policy" };
 
 export default async function Privacy() {
   const contact = await getContact();
@@ -27,6 +29,13 @@ export default async function Privacy() {
         <ToConfirm>how long enquiries are kept when a child does not join</ToConfirm>
         <h2>WhatsApp and Google Maps</h2>
         <p>If you tap a WhatsApp or Google Maps link, you leave this website, and those services handle your details under their own policies.</p>
+        <h2 id="statistics">Visitor statistics</h2>
+        {statisticsId() ? (
+          <>
+            <p>We use Google Analytics to see which pages help parents. It loads, and its cookies are set, only if you choose Allow. It then records the pages you visit, roughly where you are, the kind of device you use, how you found us, and whether a call, WhatsApp or enquiry button was used. Google handles this information under its own policy.</p>
+            <p>We never send Google what you type into our form. You can change your mind at any time with Cookie choices at the bottom of every page. We keep your answer in your browser so that we don&apos;t have to ask again.</p>
+          </>
+        ) : <p>This website does not use visitor statistics or advertising cookies.</p>}
         <h2>Your choices</h2>
         <p>You can ask to see, correct or delete your details, or ask us to stop contacting you. Call <a href={contact.tel}>{contact.phone}</a> or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
         <ToConfirm>the name of the person responsible for privacy questions and complaints</ToConfirm>

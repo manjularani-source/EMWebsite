@@ -2,9 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fredoka } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ChangeChoice, Consent } from "@/components/Consent";
 import { Header } from "@/components/Header";
 import { WhatsApp } from "@/components/WhatsApp";
 import { menu, site } from "@/content/site";
+import { robotsTag } from "@/lib/seo";
+import { statisticsId } from "@/lib/statistics";
 import { getAnnouncement, getContact, isPreview } from "@/server/content";
 import "./globals.css";
 
@@ -19,14 +22,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: "ExtraMile Preschool and Daycare in Nallagandla, Hyderabad", template: "%s | ExtraMile Preschool, Nallagandla" },
   description: "A Multiple Intelligences inspired preschool in Nallagandla, Hyderabad. Playgroup to Grade 2, with daycare till 8 PM, Monday to Friday.",
-  // Hidden from search engines until launch is approved.
-  robots: { index: false, follow: false },
+  robots: robotsTag(),
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = { themeColor: "#EC5218" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [contact, announcement, preview] = await Promise.all([getContact(), getAnnouncement(), isPreview()]);
+  // Staff checking drafts are not visitors, so they are never counted.
+  const statistics = preview ? null : statisticsId();
   return (
     <html lang="en-IN" className={`${body.variable} ${head.variable}`}>
       <body>
@@ -52,12 +57,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <li><a href={contact.tel}>{contact.phone}</a></li>
                 <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
                 <li><Link href="/privacy-policy">Privacy policy</Link></li>
+                {statistics && <li><ChangeChoice /></li>}
               </ul>
             </div>
           </div>
         </footer>
         <WhatsApp number={contact.whatsappDigits} />
         <div className="dock"><a href={contact.tel}>Call</a><Link className="go" href={site.book}>Book a visit</Link></div>
+        {statistics && <Consent id={statistics} />}
       </body>
     </html>
   );

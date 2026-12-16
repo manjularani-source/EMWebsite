@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { SmartTabs } from "@/components/SmartTabs";
-import { Button, Picture, Ticks } from "@/components/ui";
+import { Button, Picture, SearchData, Ticks } from "@/components/ui";
 import { ages } from "@/content/crm-classes";
 import { site } from "@/content/site";
+import { schoolData } from "@/lib/seo";
 import { getClasses, getContact, getPage, getTestimonials, pageMetadata } from "@/server/content";
 
 export const generateMetadata = () => pageMetadata("home");
@@ -14,6 +15,7 @@ export default async function Home() {
   const { hero } = page;
   return (
     <>
+      <SearchData data={schoolData(contact)} />
       <div className="hero">
         <div className="wrap">
           <div>

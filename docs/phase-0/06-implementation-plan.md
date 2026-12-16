@@ -69,6 +69,8 @@ Each phase ends with your review.
 
 **Phase 4 started on 16 December 2026.** The CRM change is live; its website entrance stays off until launch: see [phase-4](../phase-4/README.md).
 
+**Phase 5 was built on 16 December 2026:** see [phase-5](../phase-5/README.md).
+
 ## Integration tests
 
 | Test | Expected |
@@ -113,5 +115,5 @@ Content security policy, CSRF protection, secure cookies, login throttling and e
 | 3 | Dedicated submit-only CRM endpoint | Needs approval |
 | 4 | No parent or child data stored on the website | **Approved 16 December 2026** |
 | 5 | Visit date and academic year stored as notes | Needs approval |
-| 6 | Analytics only after consent | Proposed |
+| 6 | Analytics only after consent | Built |
 | 7 | Nallagandla only. The endpoint still takes a branch code, so another branch could be added later | **Approved 16 December 2026** |

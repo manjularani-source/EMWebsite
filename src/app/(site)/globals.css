@@ -204,3 +204,7 @@ dialog h2{font-size:1.3rem}
 main:focus{outline:0}
 .lead+.lead{margin-top:20px}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.trail ol{display:flex;flex-wrap:wrap;gap:2px 8px;list-style:none;margin:0 0 14px;padding:0;font-size:.95rem}.trail li+li::before{content:"/";margin-right:8px;color:var(--slate)}.trail a{display:inline-block;min-height:24px;color:inherit}
+.consent{position:fixed;inset:auto 0 62px;z-index:40;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:center;background:#fff;border-top:3px solid var(--amber);padding:16px 20px;box-shadow:0 -4px 18px #3e424233}.consent p{margin:0;max-width:62ch}.consent div{display:flex;gap:12px}
+@media(min-width:1000px){.consent{bottom:0}}
+footer .link{color:inherit}

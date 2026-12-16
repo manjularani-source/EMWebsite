@@ -6,6 +6,7 @@ const crm = { CRM_ENQUIRY_URL: "http://127.0.0.1:3102/api/integrations/website/e
 // A throwaway content system, so tests never touch real content or accounts.
 const content = {
   DATABASE_URL: "file:./.test-data/website.db", MEDIA_DIR: ".test-data/media", SITE_URL: "",
+  STATISTICS_ID: "G-TEST12345", SEARCH_ENGINES: "",
   ALERT_EMAIL_TO: "", SMTP_PASS: "", // tests never send real email
   PAYLOAD_SECRET: "made-up-secret-used-only-by-automated-tests", ALLOW_FIRST_OWNER: "true",
 };
@@ -20,6 +21,8 @@ export default defineConfig({
     // Uses the Microsoft Edge already on this PC, so no browser download is needed.
     channel: "msedge",
     trace: "retain-on-failure",
+    // Most tests are visitors who already said no to statistics. statistics.spec.ts covers the question itself.
+    storageState: { cookies: [], origins: [{ origin: "http://127.0.0.1:3101", localStorage: [{ name: "statistics", value: "no" }] }] },
   },
   // The admin tests change pages, so they run after the page tests.
   projects: [

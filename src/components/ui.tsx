@@ -37,6 +37,11 @@ export function Waiting({ items, suffix }: { items: { title: string; text: strin
   );
 }
 
+/** Facts about the page for search engines. Escaped, so edited text can never break out of the tag. */
+export function SearchData({ data }: { data: object }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
 type Kind = "fill" | "ghost" | "light";
 
 export function Button({ href, kind = "fill", children }: { href: string; kind?: Kind; children: ReactNode }) {
@@ -48,11 +53,12 @@ export function Button({ href, kind = "fill", children }: { href: string; kind?:
 
 type HeroContent = { title: string; highlight?: string | null; text: string; photo?: number | Media | null };
 
-export function Hero({ hero, needed, kicker, children }: { hero: HeroContent; needed: string; kicker?: string; children: ReactNode }) {
+export function Hero({ hero, needed, kicker, trail, children }: { hero: HeroContent; needed: string; kicker?: string; trail?: ReactNode; children: ReactNode }) {
   return (
     <div className="hero inner">
       <div className="wrap">
         <div>
+          {trail}
           {kicker && <p className="age-big">{kicker}</p>}
           <h1>{hero.title}{hero.highlight && <> <span>{hero.highlight}</span></>}</h1>
           <p>{hero.text}</p>

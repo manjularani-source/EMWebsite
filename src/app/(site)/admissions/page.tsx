@@ -1,6 +1,7 @@
 import { EnquiryForm } from "@/components/EnquiryForm";
-import { Button, Hero, Ticks } from "@/components/ui";
+import { Button, Hero, SearchData, Ticks } from "@/components/ui";
 import { WhatsAppButton } from "@/components/WhatsApp";
+import { questionData } from "@/lib/seo";
 import { getClassChoices, getContact, getPage, pageMetadata } from "@/server/content";
 
 export const generateMetadata = () => pageMetadata("admissions");
@@ -9,6 +10,7 @@ export default async function Admissions() {
   const [page, contact, classes] = await Promise.all([getPage("admissions"), getContact(), getClassChoices()]);
   return (
     <>
+      {!!page.questions.items?.length && <SearchData data={questionData(page.questions.items)} />}
       <Hero hero={page.hero} needed="A parent and child being welcomed at the entrance">
         <Button href="#enquire">Book a School Visit</Button><Button href="#documents" kind="ghost">What to bring</Button>
       </Hero>

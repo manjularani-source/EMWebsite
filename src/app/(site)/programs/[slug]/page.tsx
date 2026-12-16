@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, Hero, Invite, Ticks, Waiting } from "@/components/ui";
+import { Button, Hero, Invite, SearchData, Ticks, Waiting } from "@/components/ui";
 import { ages } from "@/content/crm-classes";
+import { pageDetails, trailData } from "@/lib/seo";
 import { getClasses, getContact, publishedClassSlugs } from "@/server/content";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -12,7 +13,9 @@ export const generateStaticParams = publishedClassSlugs;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = (await getClasses()).find((x) => x.slug === slug);
-  return p ? { title: `${p.name}, ages ${ages(p)}`, description: p.text } : {};
+  if (!p) return {};
+  const title = `${p.name}, ages ${ages(p)}`;
+  return { ...pageDetails(`/programs/${slug}`, title, p.text), title };
 }
 
 export default async function ProgramPage({ params }: Props) {
@@ -35,7 +38,9 @@ export default async function ProgramPage({ params }: Props) {
 
   return (
     <>
-      <Hero hero={{ title: p.name, text: p.text, photo: p.photo }} needed={`${p.name} children at work or play`} kicker={`Ages ${ages(p)}`}>
+      <SearchData data={trailData([{ name: "Home", path: "/" }, { name: "Programs", path: "/programs" }, { name: p.name, path: `/programs/${p.slug}` }])} />
+      <Hero hero={{ title: p.name, text: p.text, photo: p.photo }} needed={`${p.name} children at work or play`} kicker={`Ages ${ages(p)}`}
+        trail={<nav className="trail" aria-label="Breadcrumb"><ol><li><Link href="/">Home</Link></li><li><Link href="/programs">Programs</Link></li><li aria-current="page">{p.name}</li></ol></nav>}>
         <Button href={enquire}>Enquire about {p.name}</Button><Button href="/curriculum" kind="ghost">How we teach</Button>
       </Hero>
       <section>

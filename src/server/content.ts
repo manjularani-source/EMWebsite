@@ -3,6 +3,7 @@ import config from "@payload-config";
 import { draftMode, headers } from "next/headers";
 import { getPayload, type GlobalSlug } from "payload";
 import { cache } from "react";
+import { pageDetails } from "@/lib/seo";
 import type { Config } from "@/payload-types";
 
 /** Visitors get published content only. Signed-in staff who pressed Preview also get their unpublished changes. */
@@ -63,7 +64,14 @@ export const getAnnouncement = cache(async () => {
 /** Only what the form needs: this is sent to the browser. */
 export const getClassChoices = async () => (await getClasses()).map(({ crmCode, name, minAge, maxAge }) => ({ crmCode, name, minAge, maxAge }));
 
-export async function pageMetadata(slug: Exclude<GlobalSlug, "contact">) {
+/** Where each editable page lives. Also the list of pages for search engines. */
+export const PAGE_PATHS = {
+  home: "/", about: "/about", curriculum: "/curriculum", "programs-page": "/programs", daycare: "/daycare",
+  campus: "/campus", admissions: "/admissions", "contact-page": "/contact",
+} as const satisfies Record<Exclude<GlobalSlug, "contact">, string>;
+export type PageSlug = keyof typeof PAGE_PATHS;
+
+export async function pageMetadata(slug: PageSlug) {
   const { seo } = await getPage(slug);
-  return { title: slug === "home" ? { absolute: seo.title } : seo.title, description: seo.description };
+  return { ...pageDetails(PAGE_PATHS[slug], seo.title, seo.description), title: slug === "home" ? { absolute: seo.title } : seo.title };
 }

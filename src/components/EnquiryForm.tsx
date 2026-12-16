@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { flushSync } from "react-dom";
 import { ages, type ClassChoice } from "@/content/crm-classes";
 import { PROGRAM_CODES, STEP_ONE, STEP_TWO, academicYears, addDays, ageNote, isoDate, validate, type Enquiry, type Errors, type Field } from "@/lib/enquiry";
+import { count } from "@/lib/statistics";
 import { WhatsAppButton } from "./WhatsApp";
 
 const EMPTY: Enquiry = { parentName: "", phone: "", email: "", childFirstName: "", childLastName: "", dateOfBirth: "", program: "", academicYear: "", visitDate: "", message: "", consent: false };
@@ -102,6 +103,7 @@ export function EnquiryForm({ classes, tel, phone }: { classes: ClassChoice[]; t
     // The server found a problem with what was typed, so show it beside the field.
     if (refused && showErrors(refused)) return;
     if (refused) flushSync(() => setStatus("failed"));
+    count(accepted ? "enquiry_accepted" : "enquiry_failed");
     focus("result");
     document.getElementById("result")?.scrollIntoView({ block: "center" });
   }
