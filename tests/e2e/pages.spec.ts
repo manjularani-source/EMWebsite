@@ -84,3 +84,23 @@ test("the intelligence tabs work from the keyboard", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "Number Smart" })).toBeFocused();
   await expect(page.getByRole("tabpanel")).toContainText("Logical-Math");
 });
+
+for (const width of [360, 1280]) {
+  test(`parents' reviews show one at a time at ${width}, and move only when asked`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const [first, second] = [page.getByText("Ashok Reddivari"), page.getByText("Nirlipta Parida")];
+    await page.locator(".reviews").scrollIntoViewIfNeeded();
+    await expect(first).toBeInViewport();
+    await expect(second).not.toBeInViewport();
+    await page.waitForTimeout(1_500);
+    await expect(first).toBeInViewport();
+    await page.getByRole("button", { name: "Next review" }).click();
+    await expect(page.getByText("2 of 2")).toBeVisible();
+    await expect.poll(() => page.locator(".reviews ul").evaluate((e) => Math.abs(e.scrollLeft - e.clientWidth))).toBeLessThan(1);
+    await expect(second).toBeInViewport();
+    await expect(first).not.toBeInViewport();
+    await page.getByRole("button", { name: "Next review" }).click();
+    await expect(page.getByText("1 of 2")).toBeVisible();
+  });
+}

@@ -283,6 +283,14 @@ export interface Testimonial {
   name: string;
   relation: string;
   text: string;
+  /**
+   * Only the rating this parent really gave. Leave empty if they did not rate the school.
+   */
+  stars?: number | null;
+  /**
+   * A classroom or activity photo beside their words. A drawing is used if this is empty. Only published photos appear on the website.
+   */
+  photo?: (number | null) | Media;
   permissionOnFile?: boolean | null;
   /**
    * Lower numbers come first.
@@ -663,6 +671,8 @@ export interface TestimonialsSelect<T extends boolean = true> {
   name?: T;
   relation?: T;
   text?: T;
+  stars?: T;
+  photo?: T;
   permissionOnFile?: T;
   order?: T;
   updatedAt?: T;

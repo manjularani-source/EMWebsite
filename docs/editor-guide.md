@@ -30,7 +30,7 @@ If you see **Document locked**, a colleague is editing that page. Wait for them,
 | Phone, WhatsApp, email, address, map | Contact details |
 | The line at the top of every page | Announcements. Dates take effect within an hour |
 | A class's ages, description, objectives, timetable | Classes |
-| What parents say | Testimonials |
+| What parents say | Testimonials. One shows at a time, lowest order number first |
 | Words, photos and Google text on a page | That page, under Pages |
 
 Daycare hours are also mentioned in the text of the Homepage, Programs overview, Daycare and Admissions pages. If they change, update each one as well as Contact details.

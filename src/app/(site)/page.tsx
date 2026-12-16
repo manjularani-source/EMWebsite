@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { InstagramVideos } from "@/components/InstagramVideos";
+import { Reviews } from "@/components/Reviews";
 import { SmartTabs } from "@/components/SmartTabs";
 import { Button, Picture, SearchData, Shots, Ticks, photosIn } from "@/components/ui";
 import { ART_ICONS, type ArtIcon } from "@/components/smart-icons";
@@ -11,6 +12,8 @@ import { getClasses, getContact, getPage, getTestimonials, getVideos, pageMetada
 export const generateMetadata = () => pageMetadata("home");
 
 const SPACES: [ArtIcon, string][] = [["art", "Learning corners"], ["nature", "Outdoor play"], ["book", "Library"]];
+
+const REVIEW_ART: ArtIcon[][] = [["self", "people"], ["home", "art"], ["people", "music"]];
 
 export default async function Home() {
   const [page, curriculum, contact, classes, voices, videos] = await Promise.all([getPage("home"), getPage("curriculum"), getContact(), getClasses(), getTestimonials(), getVideos()]);
@@ -95,9 +98,7 @@ export default async function Home() {
       <section>
         <div className="wrap">
           <h2>{page.parents.heading}</h2>
-          <div className="voices">
-            {voices.map((v) => <figure key={v.id}><blockquote>{v.text}</blockquote><figcaption>{v.name}<span>{v.relation}</span></figcaption></figure>)}
-          </div>
+          {!!voices.length && <Reviews reviews={voices.map((v, i) => ({ id: v.id, name: v.name, relation: v.relation, text: v.text, stars: v.stars, picture: <Picture image={v.photo} art={REVIEW_ART[i % REVIEW_ART.length]} /> }))} />}
           {/* Rating checked by hand on 16 December 2026, so the date is shown with it. Live Google data can replace it later. */}
           <div className="google" data-later="google-reviews">
             <div className="score">
