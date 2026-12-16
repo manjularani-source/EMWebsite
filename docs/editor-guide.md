@@ -47,4 +47,6 @@ Location and other hidden phone details are removed from every upload. Never put
 
 ## Markers
 
-Dashed boxes mark missing photos and content. "To confirm" labels disappear when you clear **Still to confirm** on that page. The website cannot pass its release check while any remain.
+Where a photo is missing, a drawing takes its place until you add one. Empty parts of a class page, such as Milestones, and daycare questions without an answer are not shown to parents.
+
+"To confirm" labels are visible to parents. They disappear when you clear **Still to confirm** on that page. The website cannot pass its release check while any label remains.

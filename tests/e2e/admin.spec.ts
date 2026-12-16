@@ -152,7 +152,15 @@ test("a photo of a recognisable child cannot be published without parents' permi
   expect((await change({ parentPermission: true, _status: "published" })).status()).toBe(200);
   for (const f of files) expect((await as.visitor.get(f)).status(), "published photo").toBe(200);
   expect((await as.editor.post(`${API}/globals/home`, { data: { hero: { title: "Where every child learns", highlight: "their own way", text: "Test text", photo: photo.id }, _status: "published" } })).status()).toBe(200);
-  expect(await page("/")).toContain(photo.filename);
+  // The two photo places at the top: one photo has replaced its drawing, the other drawing stays.
+  const top = async () => (await page("/")).split('class="facts"')[0]!;
+  expect(await top()).toContain(photo.filename);
+  expect((await top()).match(/class="photo art /g)).toHaveLength(1);
+  // The campus photo section appears only once it has a photo.
+  const { look } = await (await as.editor.get(`${API}/globals/campus?depth=0`)).json();
+  expect(await page("/campus")).not.toContain(look.heading);
+  expect((await as.editor.post(`${API}/globals/campus`, { data: { look: { ...look, photos: [{ photo: photo.id }] }, _status: "published" } })).status()).toBe(200);
+  expect(await page("/campus")).toContain(look.heading);
 
   // Location and other hidden details are gone from every copy.
   for (const f of files) {
@@ -168,6 +176,8 @@ test("a photo of a recognisable child cannot be published without parents' permi
   expect((await change({ parentPermission: false, _status: "draft" })).status()).toBe(200);
   for (const f of files) expect((await as.visitor.get(f)).status(), "withdrawn photo").toBe(403);
   expect(await page("/")).not.toContain(photo.filename);
+  expect((await top()).match(/class="photo art /g), "the drawing is back").toHaveLength(2);
+  expect(await page("/campus")).not.toContain(look.heading);
   // Restoring the old version brings back the permission recorded then, so only an editor can do it knowingly.
   expect((await as.contributor.post(`${API}/media/versions/${published.id}`)).status()).toBe(403);
 });

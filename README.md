@@ -16,7 +16,7 @@ Next.js website for ExtraMile Preschool, Nallagandla. Plans and decisions are in
 | `npm run alert:test` | Sends a test email to the addresses in `ALERT_EMAIL_TO` |
 | `npm test` | Tests the form rules and server checks |
 | `npm run test:e2e` | Builds the site and tests every page and the admin area in Microsoft Edge, using a throwaway content system |
-| `npm run check:release` | Builds the site, then lists missing photos, content and confirmations. Fails until none remain |
+| `npm run check:release` | Builds the site, then lists what is unfinished. Fails until every confirmation is settled. Photos can follow later |
 
 ## First run
 
@@ -44,6 +44,7 @@ Node.js 24.22.3 or later is required by Payload.
 
 ## Rules
 
-- Mark anything unfinished with `Photo`, `ToConfirm` or `Waiting`, so `check:release` can find it.
+- Mark what must be settled before launch with `data-draft` (`ToConfirm` does this), and what can follow with `data-later`, so `check:release` can find it.
+- `deploy/` holds the server scripts. See [docs/phase-6/server-scripts.md](docs/phase-6/server-scripts.md).
 - The form shows success only after the server confirms with a reference.
 - No secrets in Git. `.env` files are ignored.

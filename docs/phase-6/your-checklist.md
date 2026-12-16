@@ -10,7 +10,9 @@
 - [x] Auto-renew is on
 - [x] Email ending `@extramilepreschool.in`: not used. The website uses extramile.contact@gmail.com
 
-## 2. Photos: 23 places
+## 2. Photos: whenever you are ready
+
+**The website can launch without photos.** A drawing in the school's colours fills each place and gives way as soon as a photo is added in `/admin`.
 
 A photo can be used in more than one place, so about 18 good ones are enough. Children's parents must have agreed **in writing** to the photo being on a public website.
 
@@ -57,11 +59,11 @@ Still needed:
 
 6. Founder: is this right? "A BITS Pilani alumna, Manjula Rani moved from a career in IT to early childhood education. Five years of managing a preschool franchise led to founding ExtraMile in 2013."
 
-## 5. Class details: 4 for each of the 6 classes
+## 5. Class details: whenever you are ready
 
 Learning objectives, five or six activities, milestones, and a typical day's timetable. Existing lesson plans or parent handouts are fine.
 
-**Not ready?** These sections can be left off at launch and added later.
+Parents do not see these sections until they are filled in, so they can follow after launch.
 
 ## 6. Privacy
 

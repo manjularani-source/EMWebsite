@@ -46,7 +46,7 @@ Each stage needs its own approval.
 | Nobody uses email ending `@extramilepreschool.in`. Keep its records anyway: they do no harm | Done |
 | Note every current DNS record, with a screenshot | Together |
 | Set up a sign-in key for the server, so updates do not depend on typed passwords | Together |
-| Write the website's setup, update, backup and restore scripts, and rehearse them | Claude |
+| Write the website's setup, update, backup and restore scripts, and rehearse them: [how they work](server-scripts.md) | Done, except on a real Linux server |
 | Finish security headers (content security policy) and test on an updated Node.js | Claude |
 | Check server memory and disk space | Claude, read only |
 
@@ -65,7 +65,8 @@ Node.js on the server is shared with the CRM. The website needs 24.22.3 or later
 
 On the test site, in `/admin`, so it is entered once and carried into launch.
 
-- Photos with permission, logo, class details and the remaining facts. `npm run check:release` lists what is left: 52 items on 16 December 2026.
+- Photos with permission, logo and class details can follow after launch. Until then drawings stand in, and empty class sections stay hidden.
+- `npm run check:release` lists what must be settled first: the founder's profile and three privacy answers on 16 December 2026.
 - Privacy policy reviewed by an adviser.
 - Review on an iPhone, an Android phone and a computer.
 
@@ -104,13 +105,13 @@ HTTPS is set up once the domain points to the server, so the first few minutes m
 
 ## Backups
 
-- **Website:** database, photos and settings every night, 30 kept.
+- **Website:** database and photos every night at 21:30, 30 kept. Settings are not included, because they hold passwords.
 - **CRM:** already nightly at 21:00, 30 kept, but **on the same server**. `deploy-to-vps.ps1 -DownloadBackups` copies them to `D:\ExtraMileBackups`. Do this weekly, and keep the copy protected: it holds family details.
 
 ## Do not launch until
 
 - [ ] The release check finds nothing unfinished
-- [ ] Written photo permissions are on file
+- [ ] Written permission is on file for every photo used
 - [ ] The privacy policy has been reviewed
 - [ ] The alert email has arrived at both addresses
 - [ ] A restore has been tested
