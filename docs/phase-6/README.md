@@ -68,7 +68,7 @@ Node.js on the server is shared with the CRM. It was already 24.22.3 on 16 Decem
 On the test site, in `/admin`, so it is entered once and carried into launch.
 
 - Photos with permission, logo and class details can follow after launch. Until then drawings stand in, and empty class sections stay hidden.
-- `npm run check:release` lists what must be settled first: three privacy answers on 16 December 2026.
+- `npm run check:release` lists what must be settled first: only the adviser's review of the privacy policy on 16 December 2026.
 - Privacy policy reviewed by an adviser.
 - Review on an iPhone, an Android phone and a computer.
 
@@ -115,6 +115,7 @@ HTTPS is set up once the domain points to the server, so the first few minutes m
 - [ ] The release check finds nothing unfinished
 - [ ] Written permission is on file for every photo used
 - [ ] The privacy policy has been reviewed
+- [ ] Enquiries closed more than three months ago have been erased from the CRM, as the policy promises, and a monthly reminder is set
 - [ ] The alert email has arrived at both addresses
 - [x] A restore has been tested (website, on the server, 16 December 2026)
 - [ ] The CRM's website entrance is blocked from the internet

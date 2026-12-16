@@ -65,8 +65,9 @@ Parents do not see these sections until they are filled in, so they can follow a
 ## 6. Privacy
 
 - [ ] An adviser reviews the privacy policy
-- [ ] How long are enquiries kept if the child does not join?
-- [ ] Who should parents contact about privacy?
+- [x] Enquiries are kept for three months after they are closed, if the child does not join
+- [ ] Someone at the school erases closed enquiries older than three months, every month. The CRM does not do this by itself
+- [x] Privacy contact: 90329 18223. The adviser should say whether a named person is needed
 
 ## 7. Google and alerts
 

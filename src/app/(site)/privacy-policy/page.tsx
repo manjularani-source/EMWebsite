@@ -26,7 +26,7 @@ export default async function Privacy() {
         <p>We use these details to reply to your enquiry, arrange a school visit and guide you through admission. We contact you by call, WhatsApp or email only if you agree on the form.</p>
         <h2>Where it is kept</h2>
         <p>Your enquiry goes to ExtraMile&apos;s own admissions system, where our admissions team can see it. This website does not keep a copy.</p>
-        <ToConfirm>how long enquiries are kept when a child does not join</ToConfirm>
+        <p>If your child does not join, we keep your enquiry for three months after it is closed. We then erase your family&apos;s details.</p>
         <h2>WhatsApp and Google Maps</h2>
         <p>If you tap a WhatsApp or Google Maps link, you leave this website, and those services handle your details under their own policies.</p>
         <h2 id="statistics">Visitor statistics</h2>
@@ -38,7 +38,7 @@ export default async function Privacy() {
         ) : <p>This website does not use visitor statistics or advertising cookies.</p>}
         <h2>Your choices</h2>
         <p>You can ask to see, correct or delete your details, or ask us to stop contacting you. Call <a href={contact.tel}>{contact.phone}</a> or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
-        <ToConfirm>the name of the person responsible for privacy questions and complaints</ToConfirm>
+        <p>For any privacy question or complaint, use the same number or email and tell us it is about privacy.</p>
       </div>
     </section>
   );
