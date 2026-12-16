@@ -8,7 +8,7 @@ What the school needs to provide: [checklist](your-checklist.md).
 
 | | Where | After launch |
 |---|---|---|
-| Domain registration | **Hostinger**, not Namecheap: the official .in record of 16 December 2026 shows it registered there on 8 April 2026, to the organisation ExtraMile Preschool, until **8 April 2027** | Renew before then. The school still has to confirm it can open this Hostinger account |
+| Domain registration | **Hostinger**, not Namecheap: the official .in record of 16 December 2026 shows it registered there on 8 April 2026, to the organisation ExtraMile Preschool, until **8 April 2027** | Confirmed on 16 December 2026: active in the school's own Hostinger account, auto-renew on |
 | Domain settings (DNS) and email records | Hostinger | Stay at Hostinger. Two website records change |
 | Current website | Hostinger, an empty WordPress starter site made on 8 April 2026, the day the domain was registered, under the founder's own email address | Not needed. It shows that address publicly, so remove the sample post now |
 | CRM | Own server, 185.176.254.85 | No change for staff |
@@ -41,8 +41,8 @@ Each stage needs its own approval.
 
 | Step | Who |
 |---|---|
-| Confirm logins for Hostinger and the server's `root` user | School |
-| Find `extramilepreschool.in` under Domains in Hostinger and turn on auto-renew | School |
+| Confirm the server's `root` login. Hostinger is confirmed | School |
+| Domain found in Hostinger, auto-renew on | Done |
 | Check whether anyone uses email ending `@extramilepreschool.in` | School |
 | Note every current DNS record, with a screenshot | Together |
 | Set up a sign-in key for the server, so updates do not depend on typed passwords | Together |
