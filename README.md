@@ -13,6 +13,7 @@ Next.js website for ExtraMile Preschool, Nallagandla. Plans and decisions are in
 | `npm run dev` | Runs the site at http://127.0.0.1:3100 |
 | `npm run cms:types` | Run after changing anything in `src/cms`: updates generated types |
 | `npm run cms:migration name` | Run after changing content fields: writes the database change for review |
+| `npm run alert:test` | Sends a test email to the addresses in `ALERT_EMAIL_TO` |
 | `npm test` | Tests the form rules and server checks |
 | `npm run test:e2e` | Builds the site and tests every page and the admin area in Microsoft Edge, using a throwaway content system |
 | `npm run check:release` | Builds the site, then lists missing photos, content and confirmations. Fails until none remain |

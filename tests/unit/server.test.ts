@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const alerts = vi.hoisted(() => [] as unknown[]);
+vi.mock("@/server/alert", () => ({ createAlerter: () => (failure: unknown) => void alerts.push(failure) }));
 import { POST } from "@/app/api/enquiries/route";
 import { sendToCrm, type CrmEnquiry } from "@/server/crm";
 import { referenceFor, schoolToday } from "@/server/enquiry-request";
@@ -27,6 +29,7 @@ function post(change: object = {}, headers: Record<string, string> = {}) {
 beforeEach(() => {
   visitor++;
   printed.length = 0;
+  alerts.length = 0;
   crm.mockReset();
   vi.stubGlobal("fetch", crm);
   vi.stubEnv("CRM_ENQUIRY_URL", "https://crm.test/api/integrations/website/enquiries");
@@ -57,6 +60,8 @@ describe("accepting an enquiry", () => {
     expect(printed).toHaveLength(2);
     expect(printed.join()).not.toMatch(/Sample|9000000001|Private|2023-06-15|10\.0\.0|test-key/);
     expect(JSON.parse(printed[1]!)).toMatchObject({ result: "refused", status: 401, alert: true });
+    // Staff are alerted about the failure only, with nothing about the family.
+    expect(alerts).toEqual([{ reference: referenceFor(ID), reason: "refused", at: expect.any(Date) }]);
   });
   it("gives the same readable reference for the same submission", () => {
     expect(referenceFor(ID)).toMatch(/^WEB-[0-9A-HJKMNP-TV-Z]{8}$/);

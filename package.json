@@ -16,7 +16,8 @@
     "check:release": "npm run build && node scripts/check-release.mjs",
     "cms:types": "payload generate:importmap && payload generate:types",
     "cms:migration": "payload migrate:create",
-    "content:setup": "payload migrate && payload run src/cms/setup.ts"
+    "content:setup": "payload migrate && payload run src/cms/setup.ts",
+    "alert:test": "payload run scripts/test-alert.ts"
   },
   "dependencies": {
     "@payloadcms/db-sqlite": "3.96.0",
@@ -24,6 +25,7 @@
     "@payloadcms/ui": "3.96.0",
     "graphql": "16.15.0",
     "next": "16.5.2",
+    "nodemailer": "10.6.7",
     "payload": "3.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -35,6 +37,7 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "@types/node": "24.19.5",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "5.9.3",

@@ -6,6 +6,7 @@ const crm = { CRM_ENQUIRY_URL: "http://127.0.0.1:3102/api/integrations/website/e
 // A throwaway content system, so tests never touch real content or accounts.
 const content = {
   DATABASE_URL: "file:./.test-data/website.db", MEDIA_DIR: ".test-data/media", SITE_URL: "",
+  ALERT_EMAIL_TO: "", SMTP_PASS: "", // tests never send real email
   PAYLOAD_SECRET: "made-up-secret-used-only-by-automated-tests", ALLOW_FIRST_OWNER: "true",
 };
 

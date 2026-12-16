@@ -1,3 +1,4 @@
+import { createAlerter } from "@/server/alert";
 import { sendToCrm } from "@/server/crm";
 import { isSameOrigin, readEnquiry } from "@/server/enquiry-request";
 import { createLimiter, visitorAddress } from "@/server/rate-limit";
@@ -11,6 +12,8 @@ const refuse = (status: number, error: string, extra: object = {}) =>
 function log(result: string, details: object = {}, alert = false) {
   console[alert ? "error" : "info"](JSON.stringify({ at: new Date().toISOString(), event: "enquiry", result, alert, ...details }));
 }
+
+const alertStaff = createAlerter(undefined, (result) => console[result === "sent" ? "info" : "error"](JSON.stringify({ at: new Date().toISOString(), event: "alert_email", result })));
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request.headers)) return refuse(403, "not_allowed");
@@ -34,6 +37,7 @@ export async function POST(request: Request) {
   const details = { reference, attempts: result.attempts, ms: Date.now() - started };
   if (!result.accepted) {
     log(result.reason, { ...details, status: result.status }, true);
+    alertStaff({ reference, reason: result.reason, at: new Date() }); // not awaited: the parent should not wait for an email
     return refuse(503, "not_confirmed");
   }
   log("accepted", details);

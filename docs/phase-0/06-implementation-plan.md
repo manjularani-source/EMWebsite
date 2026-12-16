@@ -65,7 +65,7 @@ Each phase ends with your review.
 - **Prepared only:** Gallery, Events and Articles can be filled in, but have no page until one is designed.
 - **Node.js:** built and tested on 24.22.1, which is below Payload's stated minimum of 24.22.3. Update it and repeat the tests before launch.
 - **Package fixes:** `package.json` overrides replace two older packages inside Payload that had known security problems. Review them at each Payload update.
-- **To decide before launch:** who is alerted, and how, when enquiries cannot reach the CRM. For now the server log marks these lines `"alert":true`. The log holds the reference, time and result, never family details. Photographs, programme details and approvals are most likely to set the pace.
+- **Failed enquiry alerts:** decided on 16 December 2026: email to the two addresses the school gave, kept in the server's settings and not in Git. The first failure is emailed at once; later ones are grouped, at most one email every 30 minutes. Emails and logs hold the reference, time and reason, never family details. Sending needs a Gmail app password, entered by the school.
 
 ## Integration tests
 
