@@ -75,7 +75,7 @@ It was reproduced on the unchanged copy. If test enquiries are deleted while rea
 
 - Done with `deploy.ps1 -ConnectCrm`, after a CRM backup: `/var/lib/extramile/backups/crm-20261216-202025.db`.
 - From the internet the entrance answers 404 with nothing in it. On the server, a missing or wrong key is refused.
-- One marked test enquiry, **WEB-DD9MSZZ7**, went through the website's own enquiry address and the CRM confirmed it. The school still has to see it in the CRM and erase it.
+- One marked test enquiry, **WEB-DD9MSZZ7**, went through the website's own enquiry address and the CRM confirmed it. The school saw it in the CRM the same day, and will erase it.
 - It was sent on the server, not typed into the form in a browser. That is still to try on a phone.
 
 The connection stays in place when the public address is set up, because both use the same settings file.
