@@ -1,6 +1,8 @@
 # Phase 6: launch plan for extramilepreschool.in
 
-**Status: plan for approval, 16 December 2026. Nothing has been changed on Namecheap, Hostinger or the server.**
+**Status, 16 December 2026: the school chose the CRM's server for the website. Nothing has been changed on Namecheap, Hostinger or the server.**
+
+What the school needs to provide: [checklist](your-checklist.md).
 
 ## Where everything is
 

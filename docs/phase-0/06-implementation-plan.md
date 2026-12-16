@@ -71,7 +71,7 @@ Each phase ends with your review.
 
 **Phase 5 was built on 16 December 2026:** see [phase-5](../phase-5/README.md).
 
-**Phase 6:** the [launch plan](../phase-6/README.md) awaits approval. It replaces the deployment outline below.
+**Phase 6:** the [launch plan](../phase-6/README.md) uses the CRM's server, as the school confirmed on 16 December 2026. It replaces the deployment outline below.
 
 ## Integration tests
 
