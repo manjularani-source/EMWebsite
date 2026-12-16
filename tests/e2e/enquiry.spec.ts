@@ -139,7 +139,7 @@ test("missing and wrong details are explained, and nothing is sent", async ({ pa
   sunday.setDate(sunday.getDate() + 7 - sunday.getDay());
   await page.getByLabel("Preferred visit date").fill(iso(sunday));
   await send(page);
-  await expect(page.getByText("Visits are from Monday to Friday")).toBeVisible();
+  await expect(page.getByText("We're closed on Sundays")).toBeVisible();
   await expect(page.getByText("Please tick the box so we can contact you")).toBeVisible();
   expect(calls).toBe(0);
 });

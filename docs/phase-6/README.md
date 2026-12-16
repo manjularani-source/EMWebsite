@@ -65,7 +65,7 @@ Node.js on the server is shared with the CRM. The website needs 24.22.3 or later
 
 On the test site, in `/admin`, so it is entered once and carried into launch.
 
-- Photos with permission, logo, class details and the remaining facts. `npm run check:release` lists what is left: 56 items on 16 December 2026.
+- Photos with permission, logo, class details and the remaining facts. `npm run check:release` lists what is left: 52 items on 16 December 2026.
 - Privacy policy reviewed by an adviser.
 - Review on an iPhone, an Android phone and a computer.
 

@@ -52,6 +52,6 @@ export const faqs = [
   },
   {
     "question": "Where are you?",
-    "answer": "HIG 98/E/1, Huda Layout, opposite Aparna Sarovar, Nallagandla, Hyderabad 500019. We open at 8 AM, Monday to Friday."
+    "answer": "HIG 98/E/1, Huda Layout, opposite Aparna Sarovar, Nallagandla, Hyderabad 500019. We open at 8 AM, Monday to Friday. You can also visit on a Saturday if you book first."
   }
 ];

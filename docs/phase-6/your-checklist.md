@@ -34,32 +34,14 @@ A photo can be used in more than one place, so about 18 good ones are enough. Ch
 
 - [ ] Logo: the original design file (SVG, AI or PDF), or a large PNG
 
-## 3. True today? Yes or no
+## 3. Facilities
 
-**Safety**
+Confirmed by the school on 16 December 2026 and shown on the website:
 
-- [ ] CCTV-monitored campus
-- [ ] Children leave only with an authorised adult, and entry is verified
-- [ ] Rounded furniture and non-toxic materials
-- [ ] Child-sized washrooms, cleaned regularly
-- [ ] Handwashing before meals and after play
-
-**Spaces**
-
-- [ ] Bright classrooms with child-height furniture
-- [ ] Learning corners: reading, art, science, dramatic play, building, sensory
-- [ ] Outdoor space for running and climbing
-- [ ] Quiet rest areas
-- [ ] Which of these exist: art studio, music room, STEM lab, library, hall
-
-**Enrichment running now**
-
-- [ ] Music and rhythm
-- [ ] Visual arts
-- [ ] Movement and dance
-- [ ] Yoga and mindfulness
-- [ ] STEM exploration
-- [ ] Storytelling and drama
+- **Safety:** CCTV, authorised and checked pick-up, safe furniture and materials, child-sized washrooms, handwashing.
+- **Spaces:** classrooms, learning corners, outdoor play, rest areas, art studio, library, hall.
+- **Activities running:** music, art, dance, yoga, STEM, storytelling and drama.
+- **Not available, so not mentioned:** music room, STEM lab.
 
 ## 4. Short answers
 
@@ -69,7 +51,7 @@ Answered on 16 December 2026 and added to the website:
 2. Youngest age in daycare: 18 months.
 3. Updates: WhatsApp group, and updates from the CRM.
 4. Children from other schools: yes, after their school.
-5. School and daycare days: Monday to Friday. Saturday daycare on request.
+5. School and daycare days: Monday to Friday. Saturday daycare on request. School visits also on Saturdays.
 
 Still needed:
 

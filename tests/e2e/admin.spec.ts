@@ -208,13 +208,15 @@ test("an editor's published changes appear on the website straight away", async 
 
   // Page text: clearing a question removes its marker, and an answer replaces the gap.
   const daycare = await (await as.editor.get(`${API}/globals/daycare?depth=0`)).json();
+  daycare.safety.openQuestion = "a made-up question for this test";
+  await publish("globals/daycare", { safety: daycare.safety });
+  expect(await page("/daycare")).toContain("a made-up question for this test");
   daycare.safety.openQuestion = "";
   daycare.details.items[0].answer = "Test answer about meals";
-  expect(await page("/daycare")).toContain("all four of these are true today");
   await publish("globals/daycare", { safety: daycare.safety, details: daycare.details });
   const after = await page("/daycare");
   expect(after).toContain("Test answer about meals");
-  expect(after).not.toContain("all four of these are true today");
+  expect(after).not.toContain("a made-up question for this test");
 
   // Contact details reach every page and the WhatsApp links.
   expect((await as.editor.post(`${API}/globals/contact`, { data: { phone: "12345", _status: "published" } })).status()).toBe(400);

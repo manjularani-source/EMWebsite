@@ -24,6 +24,7 @@ export default async function Contact() {
             ...numbers,
             ["Email", <a key="email" href={`mailto:${contact.email}`}>{contact.email}</a>],
             ["Opening time", `From ${contact.opens}, ${contact.daycareDays}`],
+            ["School visits", "Monday to Saturday. Please book first"],
             ["Daycare", `Till ${contact.daycareCloses}, ${contact.daycareDays}`],
           ]} />
         </div>

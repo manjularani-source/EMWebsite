@@ -55,7 +55,7 @@ const pages: [GlobalSlug, Record<string, unknown>][] = [
     hero: { title: "The right start", highlight: "at every age", text: "From a gentle first day in Playgroup to confident learning in Grade 2, each class builds on the one before." },
     classes: { heading: "Find your child's class" },
     daycare: { heading: "Daycare till 8 PM", text: "Monday to Friday, in the same caring environment as school." },
-    enrichment: { heading: "Enrichment", text: "Extra ways to explore what your child loves. Message us to ask what is running now.", openQuestion: "which of these run today", items: rows([
+    enrichment: { heading: "Enrichment", text: "Extra ways to explore what your child loves. Message us for days and timings.", items: rows([
       ["Music and rhythm", "Vocal training, rhythm instruments and musical storytelling"],
       ["Visual arts", "Painting, clay modelling, collage and mixed media"],
       ["Movement and dance", "Folk, classical and creative movement"],
@@ -74,7 +74,7 @@ const pages: [GlobalSlug, Record<string, unknown>][] = [
       ["Things to do", "Creative activities and play that keep children happily engaged."],
       ["Kind guidance", "Positive reinforcement and compassionate behaviour guidance at all times."],
     ]) },
-    safety: { heading: "Safe and clean, all day", openQuestion: "all four of these are true today", points: text(["CCTV-monitored campus", "Parent-verified entry", "Rounded furniture and non-toxic materials", "Child-sized washrooms, cleaned regularly"]) },
+    safety: { heading: "Safe and clean, all day", points: text(["CCTV-monitored campus", "Parent-verified entry", "Rounded furniture and non-toxic materials", "Child-sized washrooms, cleaned regularly"]) },
     details: { heading: "Good to know", items: [
       { title: "Meals", question: "Are meals and snacks provided, or sent from home?", answer: "Please send meals and snacks from home." },
       { title: "Ages", question: "What is the youngest age accepted?", answer: "We welcome children from 18 months." },
@@ -88,14 +88,17 @@ const pages: [GlobalSlug, Record<string, unknown>][] = [
   ["campus", {
     hero: { title: "Every corner", highlight: "invites curiosity", text: "Quiet places to read, busy places to make things, and room to run. Come and see where your child will spend their day." },
     look: { heading: "Look around" },
-    spaces: { heading: "Spaces for every kind of learner", openQuestion: "these four, and whether you have an art studio, music room, STEM lab, library or hall", items: rows([
+    spaces: { heading: "Spaces for every kind of learner", items: rows([
       ["Classrooms", "Bright, airy rooms with child-height furniture, open shelves and walls that show children's work"],
       ["Learning corners", "Places for reading, art, science, dramatic play, building and sensory activities"],
       ["Outdoor play", "Space for running, climbing and discovering nature"],
       ["Rest spaces", "Quiet, cosy areas for younger children and daycare"],
+      ["Art studio", "A place to paint, model and make"],
+      ["Library", "Books to choose, share and enjoy"],
+      ["Hall", "Room to gather and move together"],
     ]) },
     safety: {
-      heading: "Safe and clean", text: "Children learn best when they feel secure.", openQuestion: "all five of these are true today",
+      heading: "Safe and clean", text: "Children learn best when they feel secure.",
       points: text(["CCTV-monitored campus", "Children leave only with an authorised adult", "Rounded furniture and non-toxic materials", "Child-sized washrooms, cleaned regularly", "Handwashing before meals and after play"]),
     },
     invite: { heading: "Come and see for yourself", text: "Meet the team, see the classrooms and ask us anything." },
