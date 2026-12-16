@@ -6,6 +6,7 @@
   .\deploy\deploy.ps1 -Check             # Looks at the server's memory, disk and versions. Changes nothing.
   .\deploy\deploy.ps1 -Setup test        # Once: prepares the private test address. Asks for the root password.
   .\deploy\deploy.ps1                    # Installs the latest saved version of the website
+  .\deploy\deploy.ps1 -FirstOwner        # Once: opens sign-up until you have made the owner account
   .\deploy\deploy.ps1 -DownloadBackups   # Makes a backup and copies all of them to this PC
   .\deploy\deploy.ps1 -ListBackups       # Shows the backups on the server
   .\deploy\deploy.ps1 -Restore NAME      # Puts one of them back
@@ -16,6 +17,7 @@ param(
   [int]$Port = 22,
   [switch]$Check,
   [ValidateSet("test", "live")] [string]$Setup,
+  [switch]$FirstOwner,
   [switch]$DownloadBackups,
   [string]$BackupsTo = "D:\ExtraMileBackups\website",
   [switch]$ListBackups,
@@ -33,6 +35,23 @@ function Assert-Ok($what) { if ($LASTEXITCODE -ne 0) { throw "$what did not work
 function Invoke-Web($command) {
   if (-not (Test-Path $Key)) { throw "The server is not set up for the website yet. Run: .\deploy\deploy.ps1 -Setup test" }
   & ssh -p $Port -i $Key -o IdentitiesOnly=yes -o BatchMode=yes -o ServerAliveInterval=30 $Web $command
+}
+
+# Sends scripts as text through one connection, so the root password is asked for once.
+function Invoke-Root([string[]]$files, $command) {
+  $work = Join-Path $env:TEMP ("extramile-website-" + [Guid]::NewGuid().ToString("N"))
+  New-Item -ItemType Directory $work | Out-Null
+  try {
+    Copy-Item $files $work -Recurse
+    if (Test-Path "$Key.pub") { Copy-Item "$Key.pub" "$work\key.pub" }
+    & tar -czf "$work.tgz" -C $work .
+    Assert-Ok "Packing"
+    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$work.tgz")) |
+      & ssh -p $Port -o ServerAliveInterval=30 "root@$Server" "d=`$(mktemp -d) && tr -d '\r\n' | base64 -d | tar -xzf - -C `$d && bash `$d/$command; code=`$?; rm -rf `$d; exit `$code"
+    Assert-Ok "The server step"
+  } finally {
+    Remove-Item $work, "$work.tgz" -Recurse -Force -ErrorAction SilentlyContinue
+  }
 }
 
 if ($Check) {
@@ -54,20 +73,13 @@ if ($Setup) {
     Assert-Ok "Creating the key"
   }
   Step "Preparing the server (type the root password when asked)"
-  $work = Join-Path $env:TEMP ("extramile-website-" + [Guid]::NewGuid().ToString("N"))
-  New-Item -ItemType Directory $work | Out-Null
-  try {
-    Copy-Item "$PSScriptRoot\common.sh", "$PSScriptRoot\server-setup.sh", "$PSScriptRoot\fallback" $work -Recurse
-    Copy-Item "$Key.pub" "$work\key.pub"
-    & tar -czf "$work.tgz" -C $work .
-    Assert-Ok "Packing"
-    # Sent as text through one connection, so the password is asked for once.
-    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$work.tgz")) |
-      & ssh -p $Port "root@$Server" "d=`$(mktemp -d) && tr -d '\r\n' | base64 -d | tar -xzf - -C `$d && bash `$d/server-setup.sh $Setup; code=`$?; rm -rf `$d; exit `$code"
-    Assert-Ok "Preparing the server"
-  } finally {
-    Remove-Item $work, "$work.tgz" -Recurse -Force -ErrorAction SilentlyContinue
-  }
+  Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-setup.sh", "$PSScriptRoot\fallback") "server-setup.sh $Setup"
+  return
+}
+
+if ($FirstOwner) {
+  Step "Opening sign-up for the owner account (type the root password when asked)"
+  Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-first-owner.sh") "server-first-owner.sh"
   return
 }
 
