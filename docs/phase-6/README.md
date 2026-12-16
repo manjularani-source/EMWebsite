@@ -115,7 +115,7 @@ HTTPS is set up once the domain points to the server, so the first few minutes m
 - [ ] The release check finds nothing unfinished
 - [ ] Written permission is on file for every photo used
 - [ ] The privacy policy has been reviewed
-- [ ] Enquiries closed more than three months ago have been erased from the CRM, as the policy promises, and a monthly reminder is set
+- [ ] Someone is named to erase closed website enquiries after three months, with a monthly reminder. Older CRM enquiries are not covered by this policy and stay, as the school asked; the adviser should say how long they may be kept
 - [ ] The alert email has arrived at both addresses
 - [x] A restore has been tested (website, on the server, 16 December 2026)
 - [ ] The CRM's website entrance is blocked from the internet

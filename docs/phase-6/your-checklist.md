@@ -66,7 +66,7 @@ Parents do not see these sections until they are filled in, so they can follow a
 
 - [ ] An adviser reviews the privacy policy
 - [x] Enquiries are kept for three months after they are closed, if the child does not join
-- [ ] Someone at the school erases closed enquiries older than three months, every month. The CRM does not do this by itself
+- [ ] Who will erase closed website enquiries after three months? The CRM does not do this by itself: an admin opens each enquiry and erases the family's details
 - [x] Privacy contact: 90329 18223. The adviser should say whether a named person is needed
 
 ## 7. Google and alerts
