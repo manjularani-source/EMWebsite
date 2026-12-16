@@ -9,6 +9,7 @@ The CRM folder is now under Git, on this PC only:
 | `b545fc6`, tag `before-website-connection` | The CRM as it was |
 | `9277806` | This change |
 | `8aa818c` | The deploy script leaves out the Git history |
+| `8273958` | The deploy script leaves out `imports/`, the old enquiry spreadsheets |
 
 Real enquiries (`imports/`), databases and settings files are not in Git. After applying, all 275 tests passed and the CRM's working database was unchanged.
 
@@ -67,7 +68,7 @@ It was reproduced on the unchanged copy. If test enquiries are deleted while rea
 Needs separate approval.
 
 1. Confirm that the CRM folder on this PC matches the version on the server.
-2. Decide about `imports/`: the deploy script does not leave it out, so old family enquiries are packed and sent to the server with every update. Recommended: leave it out, and remove any copy on the server.
+2. Check that a few of the old enquiries show in the live CRM. The update deletes any copy of the `imports/` spreadsheets from the server's program folder. The live database is elsewhere and is not affected, and the originals stay on this PC. Older server copies of the package or backups have not been checked.
 3. Back up the live CRM, then deploy.
 4. Add the blocking line to the live Caddy file by hand, because the setup script does not edit an existing one.
 5. At launch, create the key and add it to both servers' settings.
