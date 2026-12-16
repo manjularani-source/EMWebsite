@@ -1,0 +1,117 @@
+# Phase 6: launch plan for extramilepreschool.in
+
+**Status: plan for approval, 16 December 2026. Nothing has been changed on Namecheap, Hostinger or the server.**
+
+## Where everything is
+
+| | Where | After launch |
+|---|---|---|
+| Domain registration | Namecheap | **No change.** Keep auto-renew on |
+| Domain settings (DNS) and email records | Hostinger. Namecheap points to Hostinger's nameservers | Stay at Hostinger. Two website records change |
+| Current website | Hostinger, WordPress | Kept, unused, as the way back |
+| CRM | Own server, 185.176.254.85 | No change for staff |
+| **New website** | Not online yet | **On the CRM's server**, as a separate program with its own user, files and database |
+
+### Why not put the new website on Hostinger?
+
+- The CRM accepts enquiries only from the same server. On Hostinger, that entrance would have to open to the internet.
+- The present Hostinger site is WordPress. The new one is a Node.js program that keeps its own database and photos on disk, so it needs a plan that supports both.
+- It is already built, tested and approved for the CRM's server, and needs no extra hosting.
+
+**Keep paying for Hostinger.** It holds the domain settings, any email on the domain, and the old site. Review it a month or more after launch.
+
+## DNS changes on launch day, in Hostinger
+
+| Record | Now | Change to |
+|---|---|---|
+| `A` for `@` | 92.249.46.81 | **185.176.254.85** |
+| `AAAA` for `@` | 2a02:4780:11:2309:0:22c1:d9ae:2 | **Delete.** If it stays, some phones keep opening the old site |
+| `CNAME` for `www` | extramilepreschool.in | Leave |
+| `MX` (mx1, mx2.hostinger.com) and `TXT` (SPF) | Email | **Do not touch** |
+
+Do not change the nameservers at Namecheap: that would drop the email records as well.
+
+## Stages
+
+Each stage needs its own approval.
+
+### A. Get ready (no effect on the public)
+
+| Step | Who |
+|---|---|
+| Confirm logins for Namecheap, Hostinger and the server's `root` user | School |
+| Check the domain's expiry date and auto-renew at Namecheap | School |
+| Check whether anyone uses email ending `@extramilepreschool.in` | School |
+| Note every current DNS record, with a screenshot | Together |
+| Set up a sign-in key for the server, so updates do not depend on typed passwords | Together |
+| Write the website's setup, update, backup and restore scripts, and rehearse them | Claude |
+| Finish security headers (content security policy) and test on an updated Node.js | Claude |
+| Check server memory and disk space | Claude, read only |
+
+Node.js on the server is shared with the CRM. The website needs 24.22.3 or later, so run the CRM's tests on that version first.
+
+### B. Private test address
+
+1. Add one DNS record at Hostinger: `A` for `test`, to 185.176.254.85.
+2. Back up the CRM and copy the backup off the server.
+3. Install the website beside the CRM. `test.extramilepreschool.in` asks for a shared password and stays hidden from Google.
+4. Create the owner account there.
+5. Leave the CRM connection off, so practice enquiries never reach real data.
+6. Check that the CRM still works, then that a website backup can be restored.
+
+### C. Finish the content
+
+On the test site, in `/admin`, so it is entered once and carried into launch.
+
+- Photos with permission, logo, class details and the remaining facts. `npm run check:release` lists 60 items.
+- Privacy policy reviewed by an adviser.
+- Review on an iPhone, an Android phone and a computer.
+
+### D. Launch day
+
+Choose a quiet morning, early in the week, not during an admissions event. The CRM restarts briefly when its key is added.
+
+1. Agree that the release check passes and that you approve going live.
+2. Back up the CRM and the website. Copy both off the server.
+3. Block the CRM's website entrance from the internet and confirm it.
+4. Create the key, add it to both programs and restart them.
+5. Build with the real address, `SEARCH_ENGINES=allow` and, if wanted, `STATISTICS_ID`.
+6. Send one enquiry marked as a test and find it in My Day.
+7. Change the two DNS records.
+8. Check both addresses, HTTPS, every page, the form, WhatsApp, calls, `/admin`, email on the domain and the CRM.
+9. Send the alert email test, with the Gmail app password in place.
+
+HTTPS is set up once the domain points to the server, so the first few minutes may show a warning. Some visitors may see the old site for a while, usually hours and occasionally longer. Enquiries from the old site must still be watched during that time.
+
+### E. First month
+
+- Same day: submit the list of pages in Google Search Console and change the website address on the Google listing.
+- Daily for a week: compare website enquiries with My Day, and read any alerts.
+- Weekly: copy backups off the server.
+- After a month or more: decide about the old WordPress site. Keep the Hostinger DNS and email either way.
+
+## If something goes wrong
+
+| Problem | Way back |
+|---|---|
+| New website broken | Put back the two DNS records. The old site is still there |
+| A bad update later | Reinstall the previous version |
+| Enquiries misbehave | Remove the key. Parents are then asked to call or use WhatsApp. The CRM carries on |
+| Content lost | Restore the latest website backup |
+| Server lost | New server, off-site backups, then DNS |
+
+## Backups
+
+- **Website:** database, photos and settings every night, 30 kept.
+- **CRM:** already nightly at 21:00, 30 kept, but **on the same server**. `deploy-to-vps.ps1 -DownloadBackups` copies them to `D:\ExtraMileBackups`. Do this weekly, and keep the copy protected: it holds family details.
+
+## Do not launch until
+
+- [ ] The release check finds nothing unfinished
+- [ ] Written photo permissions are on file
+- [ ] The privacy policy has been reviewed
+- [ ] The alert email has arrived at both addresses
+- [ ] A restore has been tested
+- [ ] The CRM's website entrance is blocked from the internet
+- [ ] The site has been checked on a real iPhone and Android phone
+- [ ] The school has said, in writing, "go live"
