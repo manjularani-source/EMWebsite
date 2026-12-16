@@ -67,7 +67,7 @@ It was reproduced on the unchanged copy. If test enquiries are deleted while rea
 
 Needs separate approval.
 
-1. Confirm that the CRM folder on this PC matches the version on the server.
+1. Done, 16 December 2026: all 219 program files on the server match this PC as it was before this change. Settings files, old spreadsheets, the database and the built program were not compared.
 2. Check that a few of the old enquiries show in the live CRM. The update deletes any copy of the `imports/` spreadsheets from the server's program folder. The live database is elsewhere and is not affected, and the originals stay on this PC. Older server copies of the package or backups have not been checked.
 3. Back up the live CRM, then deploy.
 4. Add the blocking line to the live Caddy file by hand, because the setup script does not edit an existing one.
