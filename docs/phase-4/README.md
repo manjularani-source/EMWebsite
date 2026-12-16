@@ -1,10 +1,20 @@
 # Phase 4: connecting the website to the CRM
 
-**Status: waiting for approval. The real CRM has not been changed.** Everything here was built and tested on a separate copy of the CRM's code with made-up data.
+**Status: approved and applied to the CRM folder on this PC, 16 December 2026. The live CRM has not been updated.** It was first built and tested on a separate copy with made-up data.
+
+The CRM folder is now under Git, on this PC only:
+
+| Commit | |
+|---|---|
+| `b545fc6`, tag `before-website-connection` | The CRM as it was |
+| `9277806` | This change |
+| `8aa818c` | The deploy script leaves out the Git history |
+
+Real enquiries (`imports/`), databases and settings files are not in Git. After applying, all 275 tests passed and the CRM's working database was unchanged.
 
 The exact change is in [crm-change.patch](crm-change.patch).
 
-## What would change in the CRM
+## What changed in the CRM
 
 | # | Change | Why |
 |---|---|---|
@@ -52,12 +62,14 @@ It was reproduced on the unchanged copy. If test enquiries are deleted while rea
 - **Repeat enquiries** appear on the existing enquiry's timeline. They do not move it back to the top of My Day.
 - **My Day lists the 50 oldest New enquiries.** If more than 50 are waiting, the newest do not show there until older ones are handled. They still show under Enquiries. This is how the CRM works today.
 
-## Steps after approval
+## Before updating the live CRM
+
+Needs separate approval.
 
 1. Confirm that the CRM folder on this PC matches the version on the server.
-2. Put the CRM folder under Git, so the change can be reviewed and undone.
-3. Apply the patch and run all CRM tests again.
-4. Back up the live CRM, then deploy. This needs separate approval. The live Caddy file needs the blocking line added by hand, because the setup script does not edit an existing one.
-5. Create the key and add it to both servers' settings at launch.
+2. Decide about `imports/`: the deploy script does not leave it out, so old family enquiries are packed and sent to the server with every update. Recommended: leave it out, and remove any copy on the server.
+3. Back up the live CRM, then deploy.
+4. Add the blocking line to the live Caddy file by hand, because the setup script does not edit an existing one.
+5. At launch, create the key and add it to both servers' settings.
 
 **To undo:** remove the key and restart. The entrance switches off and the rest of the CRM carries on.
