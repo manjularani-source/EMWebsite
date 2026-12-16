@@ -1,6 +1,6 @@
 # Phase 6: launch plan for extramilepreschool.in
 
-**Status, 16 December 2026: the school chose the CRM's server for the website. Nothing has been changed on Hostinger or the server.**
+**Status, 16 December 2026: the private test website is running at `https://test.extramilepreschool.in`, behind a password, on the CRM's server. The public address is unchanged.**
 
 What the school needs to provide: [checklist](your-checklist.md).
 
@@ -45,7 +45,7 @@ Each stage needs its own approval.
 | Domain found in Hostinger, auto-renew on | Done |
 | Nobody uses email ending `@extramilepreschool.in`. Keep its records anyway: they do no harm | Done |
 | Note every current DNS record, with a screenshot | Together |
-| Set up a sign-in key for the server, so updates do not depend on typed passwords | Together |
+| Set up a sign-in key for the website's user, so updates do not depend on typed passwords | Done |
 | Write the website's setup, update, backup and restore scripts, and rehearse them: [how they work](server-scripts.md) | Done, except on a real Linux server |
 | Finish security headers (content security policy) and test on an updated Node.js | Claude |
 | Check server memory and disk space: 10.6 GB of 12 GB memory and 187 GB of disk free on 16 December 2026, Caddy 2.11.9, CRM answering | Done |
@@ -60,6 +60,8 @@ Node.js on the server is shared with the CRM. It was already 24.22.3 on 16 Decem
 4. Create the owner account there.
 5. Leave the CRM connection off, so practice enquiries never reach real data.
 6. Check that the CRM still works, then that a website backup can be restored.
+
+**Done on 16 December 2026** (version b80dac3), except the owner account and the check on real phones. All pages answer, a backup was restored in 40 seconds, the website's user cannot read the CRM's data or settings, and the CRM answered throughout. CRM backups were copied to `D:\ExtraMileBackups` first. Still to prove: the phone and WhatsApp page when the website is stopped, and the first nightly backup.
 
 ### C. Finish the content
 
@@ -114,7 +116,7 @@ HTTPS is set up once the domain points to the server, so the first few minutes m
 - [ ] Written permission is on file for every photo used
 - [ ] The privacy policy has been reviewed
 - [ ] The alert email has arrived at both addresses
-- [ ] A restore has been tested
+- [x] A restore has been tested (website, on the server, 16 December 2026)
 - [ ] The CRM's website entrance is blocked from the internet
 - [ ] The site has been checked on a real iPhone and Android phone
 - [ ] The school has said, in writing, "go live"

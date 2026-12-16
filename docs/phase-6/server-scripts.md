@@ -1,6 +1,6 @@
 # Server scripts
 
-Nothing here has been run on the real server. Each first use needs the school's approval.
+Setup for the test address, installation, backup and restore have run on the real server since 16 December 2026. `-Setup live` has not, and needs the school's approval.
 
 Everything starts from [deploy/deploy.ps1](../../deploy/deploy.ps1) on the school's PC:
 
@@ -63,4 +63,4 @@ Run on 16 December 2026 on the school's PC, in a throwaway folder:
 | Two updates at once | Second refused |
 | Setup, with imitation system commands: first run, repeat, live, web server refusing the settings | As expected. The CRM's web settings stayed as they were after a refusal |
 
-**Not rehearsed, because this PC has no Linux:** the real service manager, web server, HTTPS certificate, user permissions and scheduled backup. The private test address is where these are proven, before anything public changes.
+On the real server the same day: the service manager, web server, HTTPS certificate, user permissions, backup and restore all worked. **Not yet seen there:** the nightly backup, the phone and WhatsApp page, and a failed update.
