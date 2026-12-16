@@ -24,7 +24,7 @@ export function alertMail(failures: Failure[]): Mail {
       "",
       "What to do:",
       "1. Check that the CRM is working.",
-      "2. Search the CRM for the reference. If it is there, the enquiry arrived after all.",
+      "2. Open My Day and look for a new website enquiry from about that time. Its timeline shows this reference if it arrived after all.",
       "3. If it is not there, the website has no copy. The parent was asked to try again or call, so watch for calls.",
       "",
       "Names and phone numbers are left out of this email to protect families.",

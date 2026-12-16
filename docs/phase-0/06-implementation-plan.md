@@ -67,6 +67,8 @@ Each phase ends with your review.
 - **Package fixes:** `package.json` overrides replace two older packages inside Payload that had known security problems. Review them at each Payload update.
 - **Failed enquiry alerts:** decided on 16 December 2026: email to the two addresses the school gave, kept in the server's settings and not in Git. The first failure is emailed at once; later ones are grouped, at most one email every 30 minutes. Emails and logs hold the reference, time and reason, never family details. Sending needs a Gmail app password, entered by the school.
 
+**Phase 4 started on 16 December 2026.** The CRM change is built and tested on a separate copy and waits for approval: see [phase-4](../phase-4/README.md).
+
 ## Integration tests
 
 | Test | Expected |

@@ -1,0 +1,544 @@
+diff --git a/.env.production.example b/.env.production.example
+index f02de77..d194e69 100644
+--- a/.env.production.example
++++ b/.env.production.example
+@@ -19,5 +19,9 @@ SESSION_TTL_HOURS=12
+ 
+ # Do NOT set SEED_USER_PASSWORD in production. Create real staff with crm-admin.cmd.
+ 
++# Lets the school website hand over enquiries. Any random text of 32 characters or more,
++# the same as CRM_ENQUIRY_KEY on the website. Leave empty to switch it off.
++# WEBSITE_ENQUIRY_KEY=
++
+ # Where backups go (daily backup task and the Back up now button on Settings).
+ BACKUP_DIR=D:/ExtraMileData/backups
+diff --git a/deploy/Caddyfile.example b/deploy/Caddyfile.example
+index b264ea9..df45031 100644
+--- a/deploy/Caddyfile.example
++++ b/deploy/Caddyfile.example
+@@ -17,5 +17,7 @@ food.example.com {
+ # ExtraMile Preschool CRM (port 3001)
+ crm.example.com {
+ 	encode gzip
++	# Only the website on this same server may hand over enquiries, never the internet.
++	respond /api/integrations/* 404
+ 	reverse_proxy 127.0.0.1:3001
+ }
+diff --git a/deploy/server-setup.sh b/deploy/server-setup.sh
+index a843fa5..69c7146 100644
+--- a/deploy/server-setup.sh
++++ b/deploy/server-setup.sh
+@@ -128,6 +128,8 @@ if ! grep -q "^$DOMAIN " /etc/caddy/Caddyfile 2>/dev/null; then
+   cat > /etc/caddy/Caddyfile <<EOF
+ $DOMAIN {
+     encode gzip
++    # Only the website on this same server may hand over enquiries, never the internet.
++    respond /api/integrations/* 404
+     reverse_proxy 127.0.0.1:$PORT
+     header -Server
+ }
+diff --git a/src/config.ts b/src/config.ts
+index 37c22ad..c550aab 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -12,6 +12,8 @@ export const config = {
+   trustProxy: env.TRUST_PROXY !== "false",
+   // Where database backups go (the daily backup task and the "Back up now" button).
+   backupDir: env.BACKUP_DIR ?? "backups",
++  // The school website's server uses this to hand over enquiries. Empty or under 32 characters: switched off.
++  websiteEnquiryKey: env.WEBSITE_ENQUIRY_KEY ?? "",
+ };
+ 
+ export const SESSION_COOKIE = "em_session";
+diff --git a/src/http/app.ts b/src/http/app.ts
+index 0815bce..312d1cd 100644
+--- a/src/http/app.ts
++++ b/src/http/app.ts
+@@ -26,6 +26,7 @@ import { alphaRouter } from "./routes/alpha";
+ import { daycareRouter } from "./routes/daycare";
+ import { importsRouter } from "./routes/imports";
+ import { publicEnquiryRouter } from "./routes/publicEnquiry";
++import { websiteEnquiryRouter } from "./routes/websiteEnquiry";
+ import { SubmissionLimiter } from "../services/frontDesk";
+ import { myDayRouter } from "./routes/myDay";
+ import { settingsRouter } from "./routes/settings";
+@@ -40,11 +41,13 @@ export interface AppOptions {
+   submissionLimiter?: SubmissionLimiter;
+   /** Folder with the built web UI (index.html + assets). Skipped when missing. */
+   staticDir?: string;
++  /** Only for tests; normally from the settings file. */
++  websiteEnquiryKey?: string;
+ }
+ 
+ export function createApp(
+   db: PrismaClient,
+-  { limiter = new LoginLimiter(), submissionLimiter = new SubmissionLimiter(), staticDir }: AppOptions = {},
++  { limiter = new LoginLimiter(), submissionLimiter = new SubmissionLimiter(), staticDir, websiteEnquiryKey }: AppOptions = {},
+ ): Express {
+   const app = express();
+   app.disable("x-powered-by");
+@@ -81,6 +84,8 @@ export function createApp(
+   app.use("/api/public", publicAdmissionRouter(db));
+   // The parents' fee statement: its private link plus their mobile number.
+   app.use("/api/public", publicStatementRouter(db));
++  // The school website's server: guarded by its own key, and can only add enquiries.
++  app.use("/api/integrations/website", websiteEnquiryRouter(db, websiteEnquiryKey));
+ 
+   // Everything below requires a signed-in user.
+   app.use("/api", requireAuth);
+diff --git a/src/http/routes/websiteEnquiry.ts b/src/http/routes/websiteEnquiry.ts
+new file mode 100644
+index 0000000..2bbe8a4
+--- /dev/null
++++ b/src/http/routes/websiteEnquiry.ts
+@@ -0,0 +1,52 @@
++import { createHash, timingSafeEqual } from "node:crypto";
++import type { PrismaClient } from "@prisma/client";
++import { Router } from "express";
++import { z } from "zod";
++import { config } from "../../config";
++import { getSettings } from "../../services/settings";
++import { websiteEnquirySaver } from "../../services/websiteEnquiry";
++import { HttpError, notFound } from "../errors";
++
++const body = z.object({
++  submissionId: z.uuid(),
++  reference: z.string().regex(/^WEB-[0-9A-Z]{8}$/),
++  branchCode: z.string().min(1).max(10),
++  programme: z.enum(["PLAYGROUP", "NURSERY", "LKG", "UKG", "GRADE_1", "GRADE_2", "DAYCARE"]),
++  parentName: z.string().trim().min(1).max(150),
++  parentPhone: z.string().regex(/^\+91[6-9]\d{9}$/),
++  parentEmail: z.email().max(200).nullable(),
++  childFirstName: z.string().trim().min(1).max(100),
++  childLastName: z.string().trim().max(100),
++  childDateOfBirth: z.iso.date(),
++  preferredAcademicYear: z.string().regex(/^\d{4}-\d{2}$/),
++  preferredVisitDate: z.iso.date().nullable(),
++  message: z.string().trim().max(500).nullable(),
++  consent: z.literal(true),
++});
++
++const digest = (text: string) => createHash("sha256").update(text).digest();
++
++/**
++ * Where the school website's server hands over enquiries. It can only add them: no reply contains
++ * anything from the CRM. Off unless WEBSITE_ENQUIRY_KEY is set.
++ */
++export function websiteEnquiryRouter(db: PrismaClient, key = config.websiteEnquiryKey): Router {
++  const router = Router();
++  const save = websiteEnquirySaver(db);
++
++  router.post("/enquiries", async (req, res) => {
++    if (key.length < 32) throw notFound("Route");
++    if (!timingSafeEqual(digest(req.get("authorization") ?? ""), digest(`Bearer ${key}`))) throw new HttpError(401, "Not allowed");
++
++    const { branchCode, consent: _consent, ...enquiry } = body.parse(req.body);
++    const [branch, settings] = await Promise.all([db.branch.findUnique({ where: { code: branchCode } }), getSettings(db)]);
++    if (!branch?.isActive) throw new HttpError(409, "Branch not available");
++    // In testing mode enquiries are marked as test data and can be deleted, so real families must not be let in.
++    if (config.isProduction && !settings.liveMode) throw new HttpError(409, "The CRM is in testing mode");
++
++    const result = await save({ ...enquiry, branchId: branch.id, isSynthetic: !settings.liveMode });
++    res.status(result === "repeat" ? 200 : 201).json({ ok: true });
++  });
++
++  return router;
++}
+diff --git a/src/services/enquiryService.ts b/src/services/enquiryService.ts
+index 933c625..919736f 100644
+--- a/src/services/enquiryService.ts
++++ b/src/services/enquiryService.ts
+@@ -36,8 +36,12 @@ export interface CreateEnquiryInput {
+ 
+ export async function nextEnquiryNumber(tx: Tx, branchId: string): Promise<string> {
+   const branch = await tx.branch.findUniqueOrThrow({ where: { id: branchId } });
+-  const count = await tx.enquiry.count({ where: { branchId } });
+-  return `EM-${branch.code}-${String(count + 1).padStart(4, "0")}`;
++  // The highest number so far, not a count: after enquiries are deleted, a count would repeat numbers in use.
++  const prefix = `EM-${branch.code}-`;
++  const [row] = await tx.$queryRaw<{ highest: bigint | number | null }[]>`
++    SELECT MAX(CAST(SUBSTR("enquiryNumber", ${prefix.length + 1}) AS INTEGER)) AS highest
++    FROM "Enquiry" WHERE SUBSTR("enquiryNumber", 1, ${prefix.length}) = ${prefix}`;
++  return `${prefix}${String(Number(row?.highest ?? 0) + 1).padStart(4, "0")}`;
+ }
+ 
+ /** Creates an enquiry at stage NEW, with its initial stage history, activity and audit entry. */
+@@ -46,29 +50,32 @@ export async function createEnquiry(
+   input: CreateEnquiryInput,
+   actorId: string | null = null,
+ ): Promise<Enquiry> {
+-  return db.$transaction(async (tx) => {
+-    const enquiry = await tx.enquiry.create({
+-      data: {
+-        ...input,
+-        consentAt: input.contactConsent ? new Date() : null,
+-        enquiryNumber: await nextEnquiryNumber(tx, input.branchId),
+-        stage: "NEW",
+-        stageHistory: { create: { fromStage: null, toStage: "NEW", changedById: actorId } },
+-        activities: { create: { type: "NOTE", summary: "Enquiry created", userId: actorId } },
+-      },
+-    });
+-    await tx.auditLog.create({
+-      data: {
+-        actorId,
+-        branchId: enquiry.branchId,
+-        entityType: "Enquiry",
+-        entityId: enquiry.id,
+-        action: "CREATE",
+-        changes: JSON.stringify({ after: enquiry }),
+-      },
+-    });
+-    return enquiry;
++  return db.$transaction((tx) => createEnquiryIn(tx, input, actorId));
++}
++
++/** The same, as part of a larger transaction. */
++export async function createEnquiryIn(tx: Tx, input: CreateEnquiryInput, actorId: string | null = null): Promise<Enquiry> {
++  const enquiry = await tx.enquiry.create({
++    data: {
++      ...input,
++      consentAt: input.contactConsent ? new Date() : null,
++      enquiryNumber: await nextEnquiryNumber(tx, input.branchId),
++      stage: "NEW",
++      stageHistory: { create: { fromStage: null, toStage: "NEW", changedById: actorId } },
++      activities: { create: { type: "NOTE", summary: "Enquiry created", userId: actorId } },
++    },
++  });
++  await tx.auditLog.create({
++    data: {
++      actorId,
++      branchId: enquiry.branchId,
++      entityType: "Enquiry",
++      entityId: enquiry.id,
++      action: "CREATE",
++      changes: JSON.stringify({ after: enquiry }),
++    },
+   });
++  return enquiry;
+ }
+ 
+ export interface ChangeStageInput {
+diff --git a/src/services/websiteEnquiry.ts b/src/services/websiteEnquiry.ts
+new file mode 100644
+index 0000000..9096f83
+--- /dev/null
++++ b/src/services/websiteEnquiry.ts
+@@ -0,0 +1,105 @@
++import type { PrismaClient, Programme } from "@prisma/client";
++import { phoneKey } from "../domain/contacts";
++import { PROGRAMME_LABEL } from "../domain/programmes";
++import { createEnquiryIn } from "./enquiryService";
++
++export interface WebsiteEnquiry {
++  submissionId: string;
++  reference: string;
++  branchId: string;
++  programme: Programme;
++  parentName: string;
++  parentPhone: string;
++  parentEmail: string | null;
++  childFirstName: string;
++  childLastName: string;
++  childDateOfBirth: string;
++  preferredAcademicYear: string;
++  preferredVisitDate: string | null;
++  message: string | null;
++  isSynthetic: boolean;
++}
++
++/** Audit-log type that remembers which website submissions were received. Holds no family details. */
++const SUBMISSION = "WebsiteSubmission";
++const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
++
++const wishes = (e: WebsiteEnquiry) =>
++  [
++    `Preferred academic year: ${e.preferredAcademicYear}`,
++    e.preferredVisitDate && `Preferred visit date: ${day.format(new Date(e.preferredVisitDate))} (to be confirmed)`,
++    e.message && `Message: ${e.message}`,
++  ]
++    .filter(Boolean)
++    .join("\n");
++
++const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
++
++/**
++ * Saves an enquiry from the website, once per submissionId however often it is sent.
++ * The same parent asking again about the same child adds a note to their open enquiry.
++ */
++async function save(db: PrismaClient, e: WebsiteEnquiry): Promise<"created" | "noted" | "repeat"> {
++  return db.$transaction(async (tx) => {
++    if (await tx.auditLog.findFirst({ where: { entityType: SUBMISSION, entityId: e.submissionId }, select: { id: true } })) return "repeat";
++
++    const key = phoneKey(e.parentPhone);
++    const others = await tx.enquiry.findMany({
++      where: { branchId: e.branchId, erasedAt: null, isSynthetic: e.isSynthetic },
++      orderBy: { createdAt: "desc" },
++      select: { id: true, enquiryNumber: true, parentPhone: true, childFirstName: true, stage: true },
++    });
++    const family = others.filter((o) => key && phoneKey(o.parentPhone) === key);
++    const open = family.find((o) => sameName(o.childFirstName, e.childFirstName) && !["ADMITTED", "LOST"].includes(o.stage));
++
++    let enquiryId: string;
++    if (open) {
++      enquiryId = open.id;
++      await tx.activity.create({
++        data: {
++          enquiryId,
++          type: "NOTE",
++          summary: `Asked again on the website (${e.reference}), with consent to be contacted. Class: ${PROGRAMME_LABEL[e.programme]}\n${wishes(e)}`,
++        },
++      });
++    } else {
++      const enquiry = await createEnquiryIn(tx, {
++        branchId: e.branchId,
++        childFirstName: e.childFirstName,
++        childLastName: e.childLastName,
++        childDateOfBirth: new Date(e.childDateOfBirth),
++        programme: e.programme,
++        parentName: e.parentName,
++        parentPhone: e.parentPhone,
++        parentEmail: e.parentEmail,
++        source: "WEBSITE",
++        notes: wishes(e),
++        isSynthetic: e.isSynthetic,
++        contactConsent: true,
++      });
++      enquiryId = enquiry.id;
++      const numbers = family.slice(0, 5).map((o) => o.enquiryNumber).join(", ");
++      await tx.activity.create({
++        data: {
++          enquiryId,
++          type: "NOTE",
++          summary: `Sent from the website (${e.reference}), with consent to be contacted${numbers && `. Same phone number as ${numbers}: check for a duplicate.`}`,
++        },
++      });
++    }
++    await tx.auditLog.create({
++      data: { branchId: e.branchId, entityType: SUBMISSION, entityId: e.submissionId, action: "CREATE", changes: JSON.stringify({ enquiryId, reference: e.reference }) },
++    });
++    return open ? "noted" : "created";
++  });
++}
++
++/** One at a time, so that two copies of a submission arriving together cannot both be saved. The CRM runs as one process. */
++export function websiteEnquirySaver(db: PrismaClient) {
++  let last: Promise<unknown> = Promise.resolve();
++  return (e: WebsiteEnquiry) => {
++    const result = last.then(() => save(db, e));
++    last = result.catch(() => {});
++    return result;
++  };
++}
+diff --git a/tests/enquiryNumbers.test.ts b/tests/enquiryNumbers.test.ts
+new file mode 100644
+index 0000000..5167204
+--- /dev/null
++++ b/tests/enquiryNumbers.test.ts
+@@ -0,0 +1,42 @@
++import { afterAll, beforeEach, describe, expect, it } from "vitest";
++import { prisma } from "../src/db/client";
++import { runSeed } from "../src/seed/runSeed";
++import { createEnquiry } from "../src/services/enquiryService";
++import { deleteTestData } from "../src/services/goLive";
++
++let branchId: string;
++let adminId: string;
++
++beforeEach(async () => {
++  await runSeed(prisma);
++  branchId = (await prisma.branch.findUniqueOrThrow({ where: { code: "NLG" } })).id;
++  adminId = (await prisma.user.findUniqueOrThrow({ where: { email: "admin@example.com" } })).id;
++});
++afterAll(() => prisma.$disconnect());
++
++const real = (n: number) =>
++  createEnquiry(prisma, {
++    branchId, childFirstName: "Sample", childLastName: `Number ${n}`, programme: "NURSERY",
++    parentName: "Sample Parent", parentPhone: `+91900000${String(n).padStart(4, "0")}`, source: "PHONE",
++  });
++
++describe("enquiry numbers", () => {
++  it("never repeat after test data is deleted, however many enquiries follow", async () => {
++    const testEnquiries = await prisma.enquiry.count({ where: { branchId } });
++    const kept = [await real(1), await real(2)].map((e) => e.enquiryNumber);
++    await deleteTestData(prisma, adminId);
++    for (let n = 0; n <= testEnquiries; n++) kept.push((await real(100 + n)).enquiryNumber);
++    expect(new Set(kept).size).toBe(testEnquiries + 3);
++  });
++
++  it("keep counting after 9999", async () => {
++    const e = await real(4);
++    await prisma.enquiry.update({ where: { id: e.id }, data: { enquiryNumber: "EM-NLG-10000" } });
++    expect((await real(5)).enquiryNumber).toBe("EM-NLG-10001");
++  });
++
++  it("are given out correctly when enquiries arrive together", async () => {
++    const made = await Promise.all([6, 7, 8, 9].map(real));
++    expect(new Set(made.map((e) => e.enquiryNumber)).size).toBe(4);
++  });
++});
+diff --git a/tests/websiteEnquiry.test.ts b/tests/websiteEnquiry.test.ts
+new file mode 100644
+index 0000000..cd123d1
+--- /dev/null
++++ b/tests/websiteEnquiry.test.ts
+@@ -0,0 +1,159 @@
++import { randomUUID } from "node:crypto";
++import request from "supertest";
++import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
++import { config } from "../src/config";
++import { prisma } from "../src/db/client";
++import { createApp } from "../src/http/app";
++import { runSeed } from "../src/seed/runSeed";
++import { changeStage } from "../src/services/enquiryService";
++import { eraseFamilyDetails } from "../src/services/goLive";
++
++const KEY = "made-up-key-for-automated-tests-only";
++const PASSWORD = process.env.SEED_USER_PASSWORD!;
++const URL = "/api/integrations/website/enquiries";
++const app = createApp(prisma, { websiteEnquiryKey: KEY });
++let nlgId: string;
++let adminId: string;
++let phone = 9000070000;
++
++const enquiry = (extra: Record<string, unknown> = {}) => ({
++  submissionId: randomUUID(), reference: "WEB-7K3M9QXT", branchCode: "NLG", programme: "NURSERY",
++  parentName: "Sample Web Parent", parentPhone: `+91${++phone}`, parentEmail: null, childFirstName: "Sample", childLastName: "", childDateOfBirth: "2023-06-15",
++  preferredAcademicYear: "2027-28", preferredVisitDate: "2027-01-12", message: "We live nearby", consent: true, ...extra,
++});
++const send = (data: object, key = KEY, to = app) => request(to).post(URL).set("Authorization", `Bearer ${key}`).send(data);
++const saved = (e: { parentPhone: string }) => prisma.enquiry.findMany({ where: { parentPhone: e.parentPhone }, include: { activities: true, stageHistory: true }, orderBy: { createdAt: "asc" } });
++const loginAs = async (email: string) => {
++  const agent = request.agent(app);
++  expect((await agent.post("/api/auth/login").send({ email, password: PASSWORD })).status).toBe(200);
++  return agent;
++};
++
++beforeAll(async () => {
++  await runSeed(prisma);
++  nlgId = (await prisma.branch.findUniqueOrThrow({ where: { code: "NLG" } })).id;
++  adminId = (await prisma.user.findUniqueOrThrow({ where: { email: "admin@example.com" } })).id;
++});
++afterAll(() => prisma.$disconnect());
++
++describe("who may use it", () => {
++  it("is off without a proper key, and refuses a wrong one", async () => {
++    const e = enquiry();
++    expect((await send(e, "", createApp(prisma, { websiteEnquiryKey: "" }))).status).toBe(404);
++    expect((await send(e, "short", createApp(prisma, { websiteEnquiryKey: "short" }))).status).toBe(404);
++    expect((await send(e, "wrong")).status).toBe(401);
++    expect((await request(app).post(URL).send(e)).status).toBe(401);
++    expect(await saved(e)).toHaveLength(0);
++  });
++  it("cannot be used to read anything", async () => {
++    for (const path of [URL, "/api/enquiries", "/api/my-day"]) {
++      expect([401, 404]).toContain((await request(app).get(path).set("Authorization", `Bearer ${KEY}`)).status);
++    }
++  });
++});
++
++describe("saving", () => {
++  it("creates one New enquiry with every detail, and says nothing about the CRM", async () => {
++    const e = enquiry({ parentEmail: "parent@example.com", childLastName: "Child" });
++    const reply = await send(e);
++    expect(reply.status).toBe(201);
++    expect(reply.body).toEqual({ ok: true });
++    const [row] = await saved(e);
++    expect(row).toMatchObject({
++      branchId: nlgId, assignedToId: null, stage: "NEW", source: "WEBSITE", programme: "NURSERY", parentName: "Sample Web Parent", parentEmail: "parent@example.com",
++      childFirstName: "Sample", childLastName: "Child", contactConsent: true, academicYear: null, isSynthetic: true,
++      notes: "Preferred academic year: 2027-28\nPreferred visit date: 12 Jan 2027 (to be confirmed)\nMessage: We live nearby",
++    });
++    expect(row!.childDateOfBirth!.toISOString()).toBe("2023-06-15T00:00:00.000Z");
++    expect(row!.consentAt).not.toBeNull();
++    expect(row!.activities.map((a) => a.summary)).toContain("Sent from the website (WEB-7K3M9QXT), with consent to be contacted");
++    expect(row!.stageHistory).toHaveLength(1);
++  });
++  it("saves the same submission once, even when copies arrive together", async () => {
++    const e = enquiry();
++    const replies = await Promise.all([send(e), send(e), send(e)]);
++    expect(replies.map((r) => r.status).sort()).toEqual([200, 200, 201]);
++    expect((await send(e)).status).toBe(200);
++    expect(await saved(e)).toHaveLength(1);
++  });
++  it("refuses details that are missing or wrong", async () => {
++    for (const bad of [{ consent: false }, { parentPhone: "12345" }, { childDateOfBirth: "2023-02-31" }, { programme: "SUMMER_CAMP" }, { parentName: " " }, { submissionId: "1" }, { reference: "hello" }]) {
++      const e = enquiry(bad);
++      expect((await send(e)).status, JSON.stringify(bad)).toBe(400);
++      expect(await prisma.auditLog.count({ where: { entityType: "WebsiteSubmission", entityId: e.submissionId } })).toBe(0);
++    }
++  });
++  it("refuses a closed or unknown branch, and then accepts the retry", async () => {
++    expect((await send(enquiry({ branchCode: "XXX" }))).status).toBe(409);
++    await prisma.branch.update({ where: { id: nlgId }, data: { isActive: false } });
++    const e = enquiry();
++    expect((await send(e)).status).toBe(409);
++    await prisma.branch.update({ where: { id: nlgId }, data: { isActive: true } });
++    expect((await send(e)).status).toBe(201);
++  });
++});
++
++describe("families already known", () => {
++  it("adds a note when the same child's enquiry is still open", async () => {
++    const e = enquiry();
++    await send(e);
++    const again = { ...e, submissionId: randomUUID(), reference: "WEB-AAAAAAAA", childFirstName: " sample ", programme: "LKG", message: "Any news?" };
++    expect((await send(again)).status).toBe(201);
++    expect((await send(again)).status).toBe(200);
++    const rows = await saved(e);
++    expect(rows).toHaveLength(1);
++    const notes = rows[0]!.activities.filter((a) => a.summary.includes("WEB-AAAAAAAA"));
++    expect(notes).toHaveLength(1);
++    expect(notes[0]!.summary).toMatch(/Class: LKG[\s\S]*Any news\?/);
++    expect(rows[0]!.programme).toBe("NURSERY");
++  });
++  it("creates a second enquiry for a sibling, or after the first was closed, naming the earlier one", async () => {
++    const e = enquiry();
++    await send(e);
++    const [first] = await saved(e);
++    expect((await send({ ...e, submissionId: randomUUID(), childFirstName: "Sibling" })).status).toBe(201);
++    await changeStage(prisma, { enquiryId: first!.id, toStage: "LOST", lostReasonCode: "OTHER", reason: "Test" });
++    expect((await send({ ...e, submissionId: randomUUID() })).status).toBe(201);
++    const rows = await saved(e);
++    expect(rows).toHaveLength(3);
++    for (const r of rows.slice(1)) expect(r.activities.some((a) => a.summary.includes(`Same phone number as`) && a.summary.includes(first!.enquiryNumber))).toBe(true);
++  });
++  it("keeps no family details once they are erased", async () => {
++    const e = enquiry({ parentName: "Erase Me", message: "Erase this" });
++    await send(e);
++    await send({ ...e, submissionId: randomUUID() });
++    const [row] = await saved(e);
++    await eraseFamilyDetails(prisma, row!.id, adminId);
++    const left = JSON.stringify([await prisma.enquiry.findUnique({ where: { id: row!.id }, include: { activities: true } }), await prisma.auditLog.findMany()]);
++    for (const text of ["Erase Me", "Erase this", e.parentPhone]) expect(left).not.toContain(text);
++  });
++});
++
++describe("what staff see", () => {
++  it("shows in My Day and reports for Nallagandla only", async () => {
++    const e = enquiry();
++    await send(e);
++    const id = (await saved(e))[0]!.id;
++    const mine = (await (await loginAs("counsellor1.nlg@example.com")).get("/api/enquiries?q=" + e.parentPhone.slice(3))).body;
++    expect(JSON.stringify(mine)).toContain(id);
++    const day = (await (await loginAs("counsellor1.nlg@example.com")).get("/api/my-day")).body;
++    expect(day.newEnquiries.map((x: { id: string }) => x.id)).toContain(id);
++    const other = await loginAs("counsellor1.cdn@example.com");
++    expect([403, 404]).toContain((await other.get(`/api/enquiries/${id}`)).status);
++  });
++});
++
++describe("live mode", () => {
++  const live = async (on: boolean) => expect((await (await loginAs("admin@example.com")).put("/api/settings").send({ liveMode: on })).status).toBe(200);
++
++  it("marks enquiries as real only when the CRM is live, and refuses them on a live server still in testing mode", async () => {
++    await live(true);
++    const e = enquiry();
++    await send(e);
++    expect((await saved(e))[0]!.isSynthetic).toBe(false);
++    await live(false);
++    vi.spyOn(config, "isProduction", "get").mockReturnValue(true);
++    expect((await send(enquiry())).status).toBe(409);
++    vi.restoreAllMocks();
++  });
++});
