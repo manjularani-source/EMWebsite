@@ -42,7 +42,8 @@ function Invoke-Web($command) {
 }
 
 # Sends scripts as text through one connection, so the root password is asked for once.
-function Invoke-Root([string[]]$files, $command) {
+# $log keeps a copy of the result on this PC. Leave it out when the result shows a password.
+function Invoke-Root([string[]]$files, $command, $log) {
   $work = Join-Path $env:TEMP ("extramile-website-" + [Guid]::NewGuid().ToString("N"))
   New-Item -ItemType Directory $work | Out-Null
   try {
@@ -50,8 +51,17 @@ function Invoke-Root([string[]]$files, $command) {
     if (Test-Path "$Key.pub") { Copy-Item "$Key.pub" "$work\key.pub" }
     & tar -czf "$work.tgz" -C $work .
     Assert-Ok "Packing"
-    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$work.tgz")) |
-      & ssh -p $Port -o ServerAliveInterval=30 "root@$Server" "d=`$(mktemp -d) && tr -d '\r\n' | base64 -d | tar -xzf - -C `$d && bash `$d/$command; code=`$?; rm -rf `$d; exit `$code"
+    $packed = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$work.tgz"))
+    if ($log) { Set-Content $log (Get-Date) }
+    while ($true) {
+      # The server closes the connection if the password takes about two minutes, so start only when it is ready.
+      Read-Host "Have the root password ready, then press Enter" | Out-Null
+      $packed |
+        & ssh -p $Port -o ServerAliveInterval=30 "root@$Server" "d=`$(mktemp -d) && tr -d '\r\n' | base64 -d | tar -xzf - -C `$d && bash `$d/$command 2>&1; code=`$?; rm -rf `$d; exit `$code" |
+        ForEach-Object { Write-Host $_; if ($log) { Add-Content $log $_ } }
+      if ($LASTEXITCODE -ne 255) { break }
+      Write-Host "The server did not let us in, or the connection dropped. Check the password and try again (Ctrl+C stops)." -ForegroundColor Red
+    }
     Assert-Ok "The server step"
   } finally {
     Remove-Item $work, "$work.tgz" -Recurse -Force -ErrorAction SilentlyContinue
@@ -90,7 +100,7 @@ if ($FirstOwner) {
 if ($ConnectCrm -or $DisconnectCrm) {
   $mode = if ($ConnectCrm) { "on" } else { "off" }
   Step "Switching the CRM connection $mode (type the root password when asked)"
-  Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-connect-crm.sh") "server-connect-crm.sh $mode"
+  Invoke-Root @("$PSScriptRoot\common.sh", "$PSScriptRoot\server-connect-crm.sh") "server-connect-crm.sh $mode" "$env:TEMP\extramile-connect-crm.log"
   return
 }
 
