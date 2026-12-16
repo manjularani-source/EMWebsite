@@ -66,7 +66,7 @@ Node.js on the server is shared with the CRM. The website needs 24.22.3 or later
 On the test site, in `/admin`, so it is entered once and carried into launch.
 
 - Photos with permission, logo and class details can follow after launch. Until then drawings stand in, and empty class sections stay hidden.
-- `npm run check:release` lists what must be settled first: the founder's profile and three privacy answers on 16 December 2026.
+- `npm run check:release` lists what must be settled first: three privacy answers on 16 December 2026.
 - Privacy policy reviewed by an adviser.
 - Review on an iPhone, an Android phone and a computer.
 

@@ -26,7 +26,6 @@ const pages: [GlobalSlug, Record<string, unknown>][] = [
     founder: {
       heading: "Meet our founder", name: "G V Manjula Rani", role: "Founder and Director",
       text: "A BITS Pilani alumna, Manjula Rani moved from a career in IT to early childhood education. Five years of managing a preschool franchise led to founding ExtraMile in 2013, driven by a passion for helping the whole child develop.",
-      openQuestion: "founder's wording and the order of these dates",
     },
     values: { heading: "What we value", items: values },
     commitment: { heading: "Our commitment to parents", text: "You are our partner, not just a parent. We listen, we share how your child is growing, and we guide with kindness and never with punishment." },

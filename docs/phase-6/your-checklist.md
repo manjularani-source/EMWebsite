@@ -54,10 +54,7 @@ Answered on 16 December 2026 and added to the website:
 3. Updates: WhatsApp group, and updates from the CRM.
 4. Children from other schools: yes, after their school.
 5. School and daycare days: Monday to Friday. Saturday daycare on request. School visits also on Saturdays.
-
-Still needed:
-
-6. Founder: is this right? "A BITS Pilani alumna, Manjula Rani moved from a career in IT to early childhood education. Five years of managing a preschool franchise led to founding ExtraMile in 2013."
+6. Founder's profile: confirmed as written.
 
 ## 5. Class details: whenever you are ready
 
