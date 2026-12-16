@@ -10,7 +10,7 @@ What the school needs to provide: [checklist](your-checklist.md).
 |---|---|---|
 | Domain registration | **Hostinger**, not Namecheap: the official .in record of 16 December 2026 shows it registered there on 8 April 2026, to the organisation ExtraMile Preschool, until **8 April 2027** | Renew before then. The school still has to confirm it can open this Hostinger account |
 | Domain settings (DNS) and email records | Hostinger | Stay at Hostinger. Two website records change |
-| Current website | Hostinger, WordPress | Kept, unused, as the way back |
+| Current website | Hostinger, an empty WordPress starter site made on 8 April 2026, the day the domain was registered, under the founder's own email address | Not needed. It shows that address publicly, so remove the sample post now |
 | CRM | Own server, 185.176.254.85 | No change for staff |
 | **New website** | Not online yet | **On the CRM's server**, as a separate program with its own user, files and database |
 
@@ -20,7 +20,7 @@ What the school needs to provide: [checklist](your-checklist.md).
 - The present Hostinger site is WordPress. The new one is a Node.js program that keeps its own database and photos on disk, so it needs a plan that supports both.
 - It is already built, tested and approved for the CRM's server, and needs no extra hosting.
 
-**Keep paying for Hostinger.** It holds the domain settings, any email on the domain, and the old site. Review it a month or more after launch.
+**Keep paying for Hostinger.** It holds the domain, its settings and any email on it. Review it a month or more after launch.
 
 ## DNS changes on launch day, in Hostinger
 
@@ -83,20 +83,20 @@ Choose a quiet morning, early in the week, not during an admissions event. The C
 8. Check both addresses, HTTPS, every page, the form, WhatsApp, calls, `/admin`, email on the domain and the CRM.
 9. Send the alert email test, with the Gmail app password in place.
 
-HTTPS is set up once the domain points to the server, so the first few minutes may show a warning. Some visitors may see the old site for a while, usually hours and occasionally longer. Enquiries from the old site must still be watched during that time.
+HTTPS is set up once the domain points to the server, so the first few minutes may show a warning. Some visitors may see the old starter page for a while, usually hours and occasionally longer. It has no enquiry form, so no enquiries are lost there.
 
 ### E. First month
 
 - Same day: submit the list of pages in Google Search Console and change the website address on the Google listing.
 - Daily for a week: compare website enquiries with My Day, and read any alerts.
 - Weekly: copy backups off the server.
-- After a month or more: decide about the old WordPress site. Keep the Hostinger DNS and email either way.
+- After a month or more: delete the old WordPress site. Keep the Hostinger DNS and email either way.
 
 ## If something goes wrong
 
 | Problem | Way back |
 |---|---|
-| New website broken | Put back the two DNS records. The old site is still there |
+| New website broken | Reinstall the previous version. If that fails, show a simple page on the server with the phone and WhatsApp number, prepared in Stage A. Going back to Hostinger would only show the empty starter site |
 | A bad update later | Reinstall the previous version |
 | Enquiries misbehave | Remove the key. Parents are then asked to call or use WhatsApp. The CRM carries on |
 | Content lost | Restore the latest website backup |
