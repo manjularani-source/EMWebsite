@@ -74,17 +74,16 @@ On the test site, in `/admin`, so it is entered once and carried into launch.
 
 ### D. Launch day
 
-Choose a quiet morning, early in the week, not during an admissions event. The CRM restarts briefly when its key is added.
+Planned for the morning of 17 December 2026. The CRM is already connected, so it does not restart.
 
-1. Agree that the release check passes and that you approve going live.
-2. Back up the CRM and the website. Copy both off the server.
-3. Confirm that the CRM's website entrance is still blocked from the internet. Done on 16 December 2026, with the key.
-4. Create the key, add it to both programs and restart them.
-5. Build with the real address, `SEARCH_ENGINES=allow` and, if wanted, `STATISTICS_ID`.
-6. Send one enquiry marked as a test and find it in My Day.
-7. Change the two DNS records.
-8. Check both addresses, HTTPS, every page, the form, WhatsApp, calls, `/admin`, email on the domain and the CRM.
-9. Email alerts are already on (16 December 2026). Run `deploy.ps1 -SetupEmail` again only if the app password changes.
+1. The school says "go live" in writing.
+2. Back up and copy off the server: the website with `deploy.ps1 -DownloadBackups`, and the CRM with its own `deploy-to-vps.ps1 -DownloadBackups` (the school types the password).
+3. Confirm that the CRM's website entrance is still blocked from the internet.
+4. `deploy.ps1 -Setup live`: the school types `GO LIVE` and the `root` password. The test address stops working from here.
+5. `deploy.ps1`: installs the public version. It refuses if anything is unfinished.
+6. In Hostinger, the school changes `A @` to 185.176.254.85 and deletes `AAAA @`. MX, SPF and `www` stay.
+7. Check both addresses, HTTPS, every page, WhatsApp, calls, `/admin`, email records and the CRM.
+8. Send one enquiry marked as a test, find it in My Day and erase it.
 
 HTTPS is set up once the domain points to the server, so the first few minutes may show a warning. Some visitors may see the old starter page for a while, usually hours and occasionally longer. It has no enquiry form, so no enquiries are lost there.
 
