@@ -47,7 +47,7 @@ Each stage needs its own approval.
 | Note every current DNS record, with a screenshot | Together |
 | Set up a sign-in key for the website's user, so updates do not depend on typed passwords | Done |
 | Write the website's setup, update, backup and restore scripts, and rehearse them: [how they work](server-scripts.md) | Done, except on a real Linux server |
-| Security headers: content security policy and HTTPS-only (HSTS), in [security.ts](../../src/lib/security.ts). Tested on the PC with every page, the form, statistics and `/admin` | Done on the PC, not yet on the server |
+| Security headers: content security policy and HTTPS-only (HSTS), in [security.ts](../../src/lib/security.ts). Tested on the PC with every page, the form, statistics and `/admin` | Done. On the test website since 16 December 2026, 21:12 |
 | Check server memory and disk space: 10.6 GB of 12 GB memory and 187 GB of disk free on 16 December 2026, Caddy 2.11.9, CRM answering | Done |
 
 Node.js on the server is shared with the CRM. It was already 24.22.3 on 16 December 2026, which is what the website needs, so no update is required.
